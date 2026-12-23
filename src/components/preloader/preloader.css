@@ -1,0 +1,112 @@
+/* Metallic anodized panel surfaces and subtle specular reflections */
+
+.metallic-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background:
+    linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.045) 0%,
+      rgba(36, 35, 38, 0.55) 18%,
+      rgba(14, 14, 17, 0.94) 55%,
+      rgba(8, 8, 9, 0.98) 100%
+    );
+  border: 1px solid rgba(119, 117, 121, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(232, 230, 225, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.75),
+    0 18px 40px -18px rgba(0, 0, 0, 0.85);
+  transition:
+    border-color 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Brushed dark metal micro-grain */
+.metallic-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(232, 230, 225, 0.014) 0px,
+      rgba(232, 230, 225, 0.014) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(
+      120% 80% at 20% 0%,
+      rgba(197, 164, 109, 0.05) 0%,
+      transparent 60%
+    );
+  opacity: 0.75;
+}
+
+/* Active panel: deeper specular sheen & subtle champagne-gold rim reflection */
+.metallic-panel[data-active="true"] {
+  border-color: rgba(197, 164, 109, 0.32);
+  background:
+    linear-gradient(
+      155deg,
+      rgba(197, 164, 109, 0.09) 0%,
+      rgba(36, 35, 38, 0.72) 22%,
+      rgba(15, 15, 18, 0.95) 60%,
+      rgba(8, 8, 9, 0.99) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(229, 199, 153, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.85),
+    0 24px 48px -20px rgba(0, 0, 0, 0.95);
+}
+
+/* Subtle moving specular light sweep across the active panel */
+.metallic-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 20%,
+    rgba(229, 199, 153, 0.03) 38%,
+    rgba(229, 199, 153, 0.11) 50%,
+    rgba(229, 199, 153, 0.03) 62%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  will-change: transform, opacity;
+}
+
+/* Vertical rotated label for collapsed desktop/tablet panels */
+.vertical-panel-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* Active progress segment subtle light reflection */
+@keyframes segmentSheen {
+  0% {
+    opacity: 0.65;
+    filter: brightness(0.95);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.2);
+  }
+  100% {
+    opacity: 0.65;
+    filter: brightness(0.95);
+  }
+}
+
+.segment-active {
+  animation: segmentSheen 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment-active {
+    animation: none;
+  }
+}
