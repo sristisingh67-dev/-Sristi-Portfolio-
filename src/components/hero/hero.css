@@ -1,0 +1,273 @@
+/* Hero ghost typography, subtle light sweep, lanyard fabric, and film grain */
+
+.hero-ghost-wordmark {
+  position: absolute;
+  display: block;
+  width: max-content;
+  background-image: linear-gradient(
+    180deg,
+    rgba(232, 230, 225, 0.34) 0%,
+    rgba(232, 230, 225, 0.14) 55%,
+    rgba(232, 230, 225, 0.03) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-ghost-wordmark-left {
+  right: calc(100% - var(--hero-hair-left, 45%) + var(--hero-name-clearance, 2vw));
+}
+
+.hero-ghost-wordmark-right {
+  left: calc(var(--hero-hair-right, 68%) + var(--hero-name-clearance, 2vw));
+}
+
+.hero-card-assembly {
+  width: 0;
+  height: 0;
+  transform: translateZ(0);
+}
+
+.hero-pendulum-body {
+  position: relative;
+  width: 176px;
+  margin-left: -88px;
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+.hero-card-scale {
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+.hero-hanging-lanyard {
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.05),
+    inset -1px 0 0 rgba(0, 0, 0, 0.65),
+    0 4px 12px -5px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-height: 680px) and (min-width: 768px) {
+  .hero-stage {
+    height: auto;
+    min-height: 680px;
+  }
+
+  .hero-ui-layer {
+    height: 680px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .hero-split-wordmark[data-layout="compact"] {
+    inset: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: clamp(0.5rem, 4vw, 1.25rem);
+    padding-top: clamp(4rem, 8svh, 5rem);
+  }
+
+  .hero-split-wordmark[data-layout="compact"] .hero-ghost-wordmark {
+    position: relative;
+    inset: auto;
+    width: max-content;
+    flex: 0 0 auto;
+  }
+
+}
+
+@media (max-height: 700px) and (min-width: 1024px) {
+  .hero-card-assembly {
+    display: none;
+  }
+}
+
+.hero-nav-shell {
+  padding-inline: max(env(safe-area-inset-left), clamp(1.125rem, 3.2vw, 3.5rem));
+  padding-right: max(env(safe-area-inset-right), clamp(1.125rem, 3.2vw, 3.5rem));
+}
+
+.hero-nav-left,
+.hero-nav-right {
+  white-space: nowrap;
+}
+
+.hero-intro-position > div {
+  max-width: min(440px, var(--hero-content-safe-width, 440px));
+}
+
+@media (max-width: 1199px) and (min-width: 1024px) {
+  .hero-nav-left {
+    gap: 0.55rem;
+  }
+
+  .hero-nav-shell > div:first-child {
+    gap: 0.65rem;
+  }
+
+  .hero-nav-right {
+    gap: 0.4rem;
+  }
+
+  .hero-talk-button {
+    padding-inline: 0.375rem;
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero-stage {
+    height: auto;
+    min-height: max(100svh, 44rem);
+  }
+
+  .hero-media-layer,
+  .hero-grain {
+    height: max(100svh, 44rem);
+  }
+
+  .hero-ui-layer {
+    height: max(100svh, 44rem);
+    min-height: max(100svh, 44rem);
+    padding-inline: 0.25rem;
+  }
+
+  .hero-role-position {
+    display: none;
+  }
+
+  .hero-intro-position {
+    right: clamp(1.25rem, 6vw, 2rem);
+    bottom: calc(3.25rem + env(safe-area-inset-bottom));
+    left: clamp(1.25rem, 6vw, 2rem);
+    border-radius: 0.25rem;
+    background: linear-gradient(90deg, rgba(8, 8, 9, 0.72), rgba(8, 8, 9, 0.4));
+    padding: 0.75rem;
+  }
+
+  .hero-intro-position > div {
+    max-width: none;
+  }
+
+  .hero-intro-position h1 {
+    font-size: clamp(1.1rem, 5vw, 1.45rem);
+  }
+
+  .hero-intro-position p {
+    font-size: 0.75rem;
+  }
+
+  .hero-intro-position [data-hero-ctas] {
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .hero-intro-position button {
+    height: 2.5rem;
+    padding-inline: 0.75rem;
+    font-size: 0.625rem;
+  }
+
+  #scroll-into-work {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 900px) {
+  .hero-stage {
+    height: auto;
+    min-height: max(100svh, 42rem);
+  }
+
+  .hero-media-layer,
+  .hero-grain,
+  .hero-ui-layer {
+    height: max(100svh, 42rem);
+  }
+
+  .hero-role-position {
+    top: 34%;
+  }
+
+  .hero-intro-position {
+    bottom: 2rem;
+    max-width: min(31rem, 58vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-card-scale {
+    will-change: auto;
+  }
+}
+
+.hero-ghost-wordmark::after {
+  position: absolute;
+  inset: 0;
+  content: attr(data-word);
+  background-image: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(232, 230, 225, 0.24) 48%,
+    rgba(197, 164, 109, 0.16) 52%,
+    transparent 65%
+  );
+  background-size: 240% 100%;
+  background-position: 140% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  white-space: inherit;
+  animation: ghostSweep 9s ease-in-out infinite;
+}
+
+@keyframes ghostSweep {
+  0%,
+  20% {
+    background-position: 140% 0;
+  }
+  55%,
+  100% {
+    background-position: -60% 0;
+  }
+}
+
+/* Subtle woven black lanyard texture */
+.lanyard-strap {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(180deg, #0d0d10 0%, #19181c 50%, #0a0a0c 100%);
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.05),
+    inset -1px 0 0 rgba(0, 0, 0, 0.65),
+    0 10px 24px -8px rgba(0, 0, 0, 0.85);
+}
+
+/* Lightweight film grain overlay */
+.hero-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ghost-wordmark::after {
+    animation: none;
+    background-position: 50% 0;
+  }
+}

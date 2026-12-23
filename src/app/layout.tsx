@@ -1,10 +1,23 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import {
+  Caveat_Brush,
+  Inter,
+  Inter_Tight,
+  JetBrains_Mono,
+  Space_Grotesk,
+} from "next/font/google";
 import "@/styles/globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const interTight = Inter_Tight({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-inter-tight",
   display: "swap",
 });
 
@@ -20,10 +33,17 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const caveatBrush = Caveat_Brush({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-caveat-brush",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Sristi Singh — Portfolio",
+  title: "Sristi Singh — Creative Developer & Engineer",
   description:
-    "Cinematic personal portfolio of Sristi Singh — Development, Engineering, AI/ML, and Design.",
+    "Cinematic personal portfolio of Sristi Singh — building experiences at the intersection of technology and creativity.",
 };
 
 export default function RootLayout({
@@ -34,7 +54,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+      className={`${inter.variable} ${interTight.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${caveatBrush.variable}`}
     >
       <body className="min-h-screen bg-deep-black text-off-white antialiased">
         {children}
