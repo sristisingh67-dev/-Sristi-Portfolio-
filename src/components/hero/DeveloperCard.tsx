@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
 export interface DeveloperCardProps {
@@ -36,7 +36,7 @@ export function DeveloperCard({
   const pendulumRef = useRef<HTMLDivElement>(null);
   const strapRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const timelineRef = useRef<gsap.core.Timeline | null>(null);
+  const hasDropped = useRef(false);
   const pointerSwingRef = useRef<((value: number) => void) | null>(null);
   const isSettledRef = useRef(false);
   const [position, setPosition] = useState(INITIAL_POSITION);
@@ -59,8 +59,8 @@ export function DeveloperCard({
       return;
     }
 
-    // Keep the decoration out of portrait/mobile compositions and short laptop frames.
-    const canShow = stageRect.width >= 1024 && stageRect.height >= 680;
+    // The desktop anchor and measured clearances determine whether the card fits.
+    const canShow = stageRect.width >= 1024;
     if (!canShow) {
       setPosition((current) => current.visible ? { ...current, visible: false } : current);
       return;
@@ -79,18 +79,19 @@ export function DeveloperCard({
     const cardHeight = card.offsetHeight * scale;
     const connectorHeight = 22 * scale;
     const name = stage.querySelector<HTMLElement>(".hero-ghost-wordmark-right");
-    const nameBottom = name?.getBoundingClientRect().bottom ?? pivotY;
+    // Measure the resting wordmark, independent of its animated entrance offset.
+    const nameBottom = name ? name.offsetTop + name.offsetHeight : pivotY;
     const cardClearance = Math.min(42, Math.max(30, stageRect.width * 0.02));
-    const minimumCardTop = nameBottom - stageRect.top + cardClearance;
-    const minimumDrop = Math.max(
-      18,
-      minimumCardTop - (pivotY - stageRect.top) - connectorHeight
-    );
+    const minimumDrop = Math.max(18, nameBottom + cardClearance - pivotY - connectorHeight);
     const viewportRoom = stageRect.height - pivotY - cardHeight - connectorHeight - clearance;
     const deskRoom = Number.isFinite(laptopTop)
       ? laptopTop - pivotY - cardHeight - connectorHeight - clearance
       : viewportRoom;
-    const maximumDrop = Math.min(viewportRoom, deskRoom);
+    const cardLeft = pivotX - cardWidth / 2;
+    const cardRight = pivotX + cardWidth / 2;
+    // Preserve the usual drop. Only relax the desk limit when the card is beside it.
+    const besideLaptop = cardLeft >= laptopRight || cardRight <= laptopLeft;
+    const maximumDrop = Math.min(viewportRoom, besideLaptop ? Math.max(deskRoom, minimumDrop) : deskRoom);
     const desiredDrop = Math.max(
       stageRect.width < 1200 ? 112 : 145,
       minimumDrop
@@ -104,8 +105,6 @@ export function DeveloperCard({
     const fitsViewportX = pivotX - cardWidth / 2 >= 12 && pivotX + cardWidth / 2 <= stageRect.width - 12;
     const clearsHead = !Number.isFinite(hairRight) || pivotX - 11 * scale > hairRight + 10;
     const cardTop = pivotY + strapLength * scale + connectorHeight;
-    const cardLeft = pivotX - cardWidth / 2;
-    const cardRight = pivotX + cardWidth / 2;
     const overlapsLaptop =
       Number.isFinite(laptopTop) &&
       cardLeft < laptopRight &&
@@ -148,12 +147,18 @@ export function DeveloperCard({
     const observer = new ResizeObserver(measurePosition);
     observer.observe(button);
     observer.observe(stage);
+    const wordmark = stage.querySelector(".hero-ghost-wordmark-right");
+    if (wordmark) observer.observe(wordmark);
     window.addEventListener("resize", measurePosition);
     window.addEventListener("orientationchange", measurePosition);
     stage.addEventListener("hero:geometry", measurePosition);
-    document.fonts.ready.then(measurePosition);
+    let disposed = false;
+    document.fonts.ready.then(() => {
+      if (!disposed) measurePosition();
+    });
 
     return () => {
+      disposed = true;
       observer.disconnect();
       window.removeEventListener("resize", measurePosition);
       window.removeEventListener("orientationchange", measurePosition);
@@ -161,52 +166,50 @@ export function DeveloperCard({
     };
   }, [anchorRef, measurePosition]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const strap = strapRef.current;
     const pendulum = pendulumRef.current;
-    const assembly = assemblyRef.current;
-    if (!strap || !pendulum || !assembly) return;
+    const card = cardRef.current;
+    if (!isDropped) hasDropped.current = false;
+    if (!strap || !pendulum || !card || !position.visible || !isDropped) return;
 
-    timelineRef.current?.kill();
-    timelineRef.current = null;
-    pointerSwingRef.current = null;
-    isSettledRef.current = false;
-    gsap.set(strap, { height: prefersReducedMotion ? position.strapLength : 0 });
-    gsap.set(cardRef.current, {
-      clipPath: prefersReducedMotion
-        ? "inset(0% 0px 0px 0px)"
-        : `inset(${position.revealClip}% 0px 0px 0px)`,
-    });
-    gsap.set(pendulum, { rotation: 0, transformOrigin: "50% 0%" });
-    gsap.set(assembly, { autoAlpha: position.visible && isDropped ? 1 : 0 });
-
-    if (!position.visible || !isDropped) return;
+    // The DOM owns the resting state. GSAP only overrides it during the drop.
     if (prefersReducedMotion) {
-      isSettledRef.current = true;
+      hasDropped.current = true;
       return;
+    }
+    isSettledRef.current = false;
+    const swing = gsap.quickTo(pendulum, "rotation", { duration: 0.9, ease: "power2.out" });
+    pointerSwingRef.current = swing;
+    const settle = () => {
+      strap.style.height = `${position.strapLength}px`;
+      card.style.removeProperty("clip-path");
+      gsap.set(pendulum, { rotation: 0 });
+      hasDropped.current = true;
+      isSettledRef.current = true;
+    };
+
+    const cleanupSwing = () => {
+      swing.tween.kill();
+      gsap.set(pendulum, { clearProps: "transform" });
+      isSettledRef.current = false;
+      pointerSwingRef.current = null;
+    };
+    if (hasDropped.current) {
+      settle();
+      return cleanupSwing;
     }
 
     const amplitude = position.scale <= 0.5 ? 2.2 : position.scale <= 0.6 ? 2.8 : 3.4;
-    const timeline = gsap.timeline({
-      onComplete: () => {
-        gsap.set(pendulum, { rotation: 0 });
-        pointerSwingRef.current = gsap.quickTo(pendulum, "rotation", {
-          duration: 0.9,
-          ease: "power2.out",
-        });
-        isSettledRef.current = true;
-      },
-    });
-
-    // Navbar reveal precedes a 1s gravity drop; a 2s restrained swing settles over the final second.
+    const timeline = gsap.timeline({ onComplete: settle, onInterrupt: settle });
+    // Preserve the original drop at the end of the navbar entrance (1s from readiness).
     timeline
-      .to({}, { duration: 0.5 })
-      .to(strap, {
+      .fromTo(strap, { height: 0 }, {
         height: position.strapLength,
         duration: 1,
         ease: "power2.inOut",
-      })
-      .to(cardRef.current, {
+      }, 1)
+      .fromTo(card, { clipPath: `inset(${position.revealClip}% 0px 0px 0px)` }, {
         clipPath: "inset(0% 0px 0px 0px)",
         duration: 1,
         ease: "power2.inOut",
@@ -218,17 +221,12 @@ export function DeveloperCard({
       .to(pendulum, { rotation: -amplitude * 0.2, duration: 0.65, ease: "power1.out" })
       .to(pendulum, { rotation: 0, duration: 0.6, ease: "power1.out" });
 
-    timelineRef.current = timeline;
     return () => {
-      timeline.kill();
-      timelineRef.current = null;
-      pointerSwingRef.current = null;
+      timeline.eventCallback("onInterrupt", null);
+      timeline.revert();
+      cleanupSwing();
     };
   }, [isDropped, position.revealClip, position.scale, position.strapLength, position.visible, prefersReducedMotion]);
-
-  useEffect(() => () => {
-    timelineRef.current?.kill();
-  }, []);
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!isSettledRef.current || prefersReducedMotion || !pointerSwingRef.current) return;
@@ -250,7 +248,7 @@ export function DeveloperCard({
         top: position.y,
         visibility: position.visible && isDropped ? "visible" : "hidden",
       }}
-      aria-hidden={!position.visible}
+      aria-hidden={!position.visible || !isDropped}
     >
       <div ref={pendulumRef} className="hero-pendulum-body">
         <div
@@ -259,7 +257,8 @@ export function DeveloperCard({
         >
           <div
             ref={strapRef}
-            className="hero-hanging-lanyard lanyard-strap relative h-0 w-[22px] shrink-0 overflow-hidden rounded-b-[2px]"
+            style={{ height: position.strapLength }}
+            className="hero-hanging-lanyard lanyard-strap relative w-[22px] shrink-0 overflow-hidden rounded-b-[2px]"
           >
             <span className="absolute top-1 left-[5px] font-mono text-[5px] tracking-[0.16em] text-off-white/45 uppercase [writing-mode:vertical-rl]">
               SRISTI SINGH

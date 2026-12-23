@@ -17,7 +17,7 @@ export interface AnimatedRolesProps {
 export const AnimatedRoles = React.forwardRef<HTMLDivElement, AnimatedRolesProps>(
   function AnimatedRoles({ active, prefersReducedMotion = false }, ref) {
     const [roleIndex, setRoleIndex] = useState(0);
-    const [charCount, setCharCount] = useState(0);
+    const [charCount, setCharCount] = useState(1);
     const [isDeleting, setIsDeleting] = useState(false);
 
     useEffect(() => {
@@ -28,8 +28,6 @@ export const AnimatedRoles = React.forwardRef<HTMLDivElement, AnimatedRolesProps
 
       if (!isDeleting && charCount === currentRole.length) {
         delay = 2400;
-      } else if (isDeleting && charCount === 0) {
-        delay = 340;
       }
 
       const timer = window.setTimeout(() => {
@@ -40,7 +38,7 @@ export const AnimatedRoles = React.forwardRef<HTMLDivElement, AnimatedRolesProps
             setIsDeleting(true);
           }
         } else {
-          if (charCount > 0) {
+          if (charCount > 1) {
             setCharCount((c) => c - 1);
           } else {
             setIsDeleting(false);
@@ -52,7 +50,7 @@ export const AnimatedRoles = React.forwardRef<HTMLDivElement, AnimatedRolesProps
       return () => window.clearTimeout(timer);
     }, [active, charCount, isDeleting, prefersReducedMotion, roleIndex]);
 
-    const displayedText = prefersReducedMotion
+    const displayedText = !active || prefersReducedMotion
       ? ROLES[0]
       : ROLES[roleIndex].slice(0, charCount);
 
@@ -60,7 +58,8 @@ export const AnimatedRoles = React.forwardRef<HTMLDivElement, AnimatedRolesProps
       <div
         ref={ref}
         aria-live="polite"
-        className="pointer-events-none opacity-0 select-none"
+        className="pointer-events-none select-none"
+        hidden={!active}
       >
         <div className="inline-flex origin-left -rotate-[8deg] items-center gap-1.5">
           <span className="font-[family-name:var(--font-hand)] text-[clamp(1.15rem,2.2vw,2rem)] leading-none tracking-wide whitespace-nowrap text-off-white drop-shadow-[0_2px_10px_rgba(8,8,9,0.75)]">

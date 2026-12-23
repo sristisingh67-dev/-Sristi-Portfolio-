@@ -32,8 +32,6 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
   const diveRequestRef = useRef<((direction: DiveDirection) => void) | null>(null);
 
   const [isNavVisible, setIsNavVisible] = useState(false);
-  const [isCardDropped, setIsCardDropped] = useState(false);
-  const [isHeroActive, setIsHeroActive] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
 
@@ -136,7 +134,7 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
   }, [actionNotice]);
 
   // Coordinated Preloader-to-Hero entrance sequence
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isPreloaderComplete) return;
     const stage = heroStageRef.current;
     if (!stage) return;
@@ -156,20 +154,15 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
         );
       }, stage);
 
-      const timer = window.setTimeout(() => {
-        setIsNavVisible(true);
-        setIsHeroActive(true);
-        setIsCardDropped(true);
-      }, 20);
-
-      return () => {
-        window.clearTimeout(timer);
-        ctx.revert();
-      };
+      return () => ctx.revert();
     }
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline();
+      const tl = gsap.timeline({
+        onInterrupt: () => {
+          if (rolesRef.current) gsap.set(rolesRef.current, { opacity: 1, y: 0 });
+        },
+      });
 
       // 0.0s - 0.5s: Subtle scale transition (1.04 -> 1) on original hero image
       tl.fromTo(
@@ -191,7 +184,6 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
       tl.call(() => setIsNavVisible(true), [], 0.4);
 
       // 0.5s - 1.4s: Reveal handwritten role and introductory content
-      tl.call(() => setIsHeroActive(true), [], 0.5);
       tl.fromTo(
         [rolesRef.current, introRef.current],
         { opacity: 0, y: 16 },
@@ -204,9 +196,6 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
         },
         0.5
       );
-
-      // Begin the attached lanyard drop after the 0.5s navbar reveal window.
-      tl.call(() => setIsCardDropped(true), [], 0.5);
 
       // 1.2s - 1.8s: Reveal CTA buttons
       tl.fromTo(
@@ -271,7 +260,7 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
       />
 
       {/* Layer 4: Navigation, Interactive Hero Content & Developer Card */}
-      <Navbar visible={isNavVisible} talkButtonRef={talkButtonRef} />
+      <Navbar visible={isNavVisible || (isPreloaderComplete && prefersReducedMotion)} talkButtonRef={talkButtonRef} />
 
       <div
         ref={uiLayerRef}
@@ -281,8 +270,9 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
         {/* Handwritten roles sit below the wordmark in left-side negative space. */}
         <div className="hero-role-position absolute top-[45%] left-5 sm:left-8 md:left-12">
           <AnimatedRoles
+            key={isPreloaderComplete ? "ready" : "loading"}
             ref={rolesRef}
-            active={isHeroActive}
+            active={isPreloaderComplete}
             prefersReducedMotion={prefersReducedMotion}
           />
         </div>
@@ -300,7 +290,7 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
         {/* Physical-style Suspended Developer ID Card (Desktop & Tablet) */}
         <DeveloperCard
           anchorRef={talkButtonRef}
-          isDropped={isCardDropped}
+          isDropped={isPreloaderComplete}
           prefersReducedMotion={prefersReducedMotion}
         />
 

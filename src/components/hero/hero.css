@@ -112,12 +112,6 @@
 
 }
 
-@media (max-height: 700px) and (min-width: 1024px) {
-  .hero-card-assembly {
-    display: none;
-  }
-}
-
 .hero-nav-shell {
   padding-inline: max(env(safe-area-inset-left), clamp(1.125rem, 3.2vw, 3.5rem));
   padding-right: max(env(safe-area-inset-right), clamp(1.125rem, 3.2vw, 3.5rem));

@@ -27,9 +27,19 @@ export interface NavbarProps {
 }
 
 export function Navbar({ visible = true, talkButtonRef }: NavbarProps) {
-  const [activeId, setActiveId] = useState<string>("home");
+  const [activeId, setActiveId] = useState("home");
   const [isMobileOpen, setIsMobileOpen] = useState<boolean>(false);
   const [pendingNotice, setPendingNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const about = document.getElementById("about");
+    if (!about) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setActiveId((current) => entry.isIntersecting ? "about" : current === "about" ? "home" : current);
+    }, { rootMargin: "-72px 0px 0px" });
+    observer.observe(about);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!pendingNotice) return;
@@ -42,12 +52,12 @@ export function Navbar({ visible = true, talkButtonRef }: NavbarProps) {
     item: NavItem
   ) => {
     e.preventDefault();
-    setActiveId(item.id);
     setIsMobileOpen(false);
 
     if (item.implemented) {
       const target = document.querySelector(item.href);
-      target?.scrollIntoView({ behavior: "smooth" });
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target?.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
       return;
     }
 
@@ -60,6 +70,7 @@ export function Navbar({ visible = true, talkButtonRef }: NavbarProps) {
       <a
         key={item.id}
         href={item.href}
+        aria-current={isActive ? "location" : undefined}
         onClick={(e) => handleNavClick(e, item)}
         className={cn(
           "group relative py-1 font-sans text-[11px] tracking-[0.08em] uppercase transition-colors duration-300",
