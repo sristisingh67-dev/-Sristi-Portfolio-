@@ -1,11 +1,8 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
-import {
-  drawImageCover,
-  type ImagePoint,
-} from "@/lib/image-geometry";
+import type { ImagePoint } from "@/lib/image-geometry";
 
 export type CinematicPhase =
   | "HERO"
@@ -23,19 +20,10 @@ export interface CinematicStageProps {
 }
 
 const FRAME_COUNT = 96;
-const FRAME_DURATION = 1.85;
+const FRAME_DURATION = 2.65;
 const FRAME_BASE = "/assets/videos/dive-frames/frame-";
 const VIDEO_SRC = "/assets/videos/dive.mp4";
 const LAPTOP_SRC = "/assets/laptop/laptop-only.png";
-
-type FrameImage = HTMLImageElement | undefined;
-
-interface MediaSet {
-  frames: FrameImage[] | null;
-  video: HTMLVideoElement | null;
-  laptop: HTMLImageElement | null;
-  heroFallback: HTMLImageElement | null;
-}
 
 function parseObjectPosition(value: string): ImagePoint {
   const [rawX = "50%", rawY = "50%"] = value.trim().split(/\s+/);
@@ -111,584 +99,216 @@ export function CinematicStage({
   onUnavailable,
 }: CinematicStageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const canvasLayerRef = useRef<HTMLDivElement>(null);
-  const laptopLayerRef = useRef<HTMLDivElement>(null);
-  const sequenceRef = useRef<MediaSet>({ frames: null, video: null, laptop: null, heroFallback: null });
-  const phaseRef = useRef<CinematicPhase>("HERO");
-  const currentProgressRef = useRef(0);
-  const transitionRef = useRef<gsap.core.Timeline | null>(null);
-  const completionTweensRef = useRef<gsap.core.Tween[]>([]);
-  const completionFrameRef = useRef<number | null>(null);
-  const gestureTimerRef = useRef<number | null>(null);
-  const gestureConsumedRef = useRef(false);
-  const videoSeekAtRef = useRef(0);
-  const lockSnapshotRef = useRef<{ html: string; body: string } | null>(null);
-  const paintRef = useRef<((progress: number, laptop?: boolean) => void) | null>(null);
-  const [phase, setPhase] = useState<CinematicPhase>("HERO");
-  const [isReady, setIsReady] = useState(false);
-  const [hasLaptopImage, setHasLaptopImage] = useState(false);
-  const [showCanvas, setShowCanvas] = useState(false);
-  const [showLaptopImage, setShowLaptopImage] = useState(false);
-
-  const setCurrentPhase = useCallback((next: CinematicPhase) => {
-    phaseRef.current = next;
-    setPhase(next);
-    if (stageRef.current) stageRef.current.dataset.cinematicPhase = next;
-  }, [stageRef]);
-
-  const lockPage = useCallback((lock: boolean) => {
-    if (lock) {
-      if (lockSnapshotRef.current) return;
-      lockSnapshotRef.current = {
-        html: document.documentElement.style.overflow,
-        body: document.body.style.overflow,
-      };
-      document.documentElement.style.overflow = "hidden";
-      document.body.style.overflow = "hidden";
-      return;
-    }
-    const previous = lockSnapshotRef.current;
-    if (!previous) return;
-    document.documentElement.style.overflow = previous.html;
-    document.body.style.overflow = previous.body;
-    lockSnapshotRef.current = null;
-  }, []);
-
-  const drawProgress = useCallback((progress: number, useLaptop = false) => {
-    const canvas = canvasRef.current;
-    const stage = stageRef.current;
-    const heroImage = heroImageRef.current;
-    const context = canvas?.getContext("2d", { alpha: false });
-    if (!canvas || !stage || !context || !heroImage) return;
-
-    const bounds = stage.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    const pixelWidth = Math.max(1, Math.round(bounds.width * ratio));
-    const pixelHeight = Math.max(1, Math.round(bounds.height * ratio));
-    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-      canvas.width = pixelWidth;
-      canvas.height = pixelHeight;
-      canvas.style.width = `${bounds.width}px`;
-      canvas.style.height = `${bounds.height}px`;
-    }
-
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.fillStyle = "#242326";
-    context.fillRect(0, 0, bounds.width, bounds.height);
-    const mobileContain = bounds.width < 768 && bounds.height > bounds.width;
-    const fit = mobileContain ? "contain" : "cover";
-
-    const media = sequenceRef.current;
-    if (useLaptop && media.laptop) {
-      drawImageCover(
-        context,
-        media.laptop,
-        { width: media.laptop.naturalWidth, height: media.laptop.naturalHeight },
-        { width: bounds.width, height: bounds.height },
-        { x: 0.5, y: 0.5 },
-        fit
-      );
-      return;
-    }
-
-    if (media.frames) {
-      const targetIndex = Math.max(0, Math.min(FRAME_COUNT - 1, Math.round(progress * (FRAME_COUNT - 1))));
-      let frame = media.frames[targetIndex];
-      if (!frame) {
-        for (let distance = 1; distance < FRAME_COUNT && !frame; distance += 1) {
-          frame = media.frames[targetIndex - distance] ?? media.frames[targetIndex + distance];
-        }
-      }
-      if (frame?.complete && frame.naturalWidth) {
-        drawImageCover(
-          context,
-          frame,
-          { width: frame.naturalWidth, height: frame.naturalHeight },
-          { width: bounds.width, height: bounds.height },
-          parseObjectPosition(getComputedStyle(heroImage).objectPosition),
-          fit
-        );
-      }
-      return;
-    }
-
-    const video = media.video;
-    if (video?.videoWidth && video.videoHeight && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-      drawImageCover(
-        context,
-        video,
-        { width: video.videoWidth, height: video.videoHeight },
-        { width: bounds.width, height: bounds.height },
-        parseObjectPosition(getComputedStyle(heroImage).objectPosition),
-        fit
-      );
-      return;
-    }
-
-    // Installed media is currently absent: create a continuous camera move from the original photograph.
-    // This is a genuine source-image crop (not a generated/placeholder laptop asset).
-    const fallback = media.heroFallback ?? heroImage;
-    const sourceWidth = fallback.naturalWidth || 1670;
-    const sourceHeight = fallback.naturalHeight || 942;
-    const objectPosition = parseObjectPosition(getComputedStyle(heroImage).objectPosition);
-    const coverScale = Math.max(bounds.width / sourceWidth, bounds.height / sourceHeight);
-    const startWidth = bounds.width / coverScale;
-    const startHeight = bounds.height / coverScale;
-    const startX = (sourceWidth - startWidth) * objectPosition.x;
-    const startY = (sourceHeight - startHeight) * objectPosition.y;
-
-    // Keep the crop at the stage aspect while moving into the laptop and supporting hand.
-    const targetAspect = bounds.width / bounds.height;
-    const targetHeight = targetAspect < 1
-      ? Math.min(sourceHeight * 0.82, sourceWidth / targetAspect)
-      : Math.min(sourceHeight * 0.42, sourceWidth / targetAspect);
-    const targetWidth = Math.min(sourceWidth, targetHeight * targetAspect);
-    const targetCenterX = sourceWidth * 0.72;
-    const targetCenterY = sourceHeight * 0.68;
-    const targetX = Math.max(0, Math.min(sourceWidth - targetWidth, targetCenterX - targetWidth / 2));
-    const targetY = Math.max(0, Math.min(sourceHeight - targetHeight, targetCenterY - targetHeight / 2));
-    const easedProgress = Math.max(0, Math.min(1, progress));
-    const sourceX = startX + (targetX - startX) * easedProgress;
-    const sourceY = startY + (targetY - startY) * easedProgress;
-    const cropWidth = startWidth + (targetWidth - startWidth) * easedProgress;
-    const cropHeight = startHeight + (targetHeight - startHeight) * easedProgress;
-    context.drawImage(
-      fallback,
-      sourceX,
-      sourceY,
-      cropWidth,
-      cropHeight,
-      0,
-      0,
-      bounds.width,
-      bounds.height
-    );
-    if (easedProgress < 0.015) {
-      context.fillStyle = "rgba(8, 8, 9, 0.16)";
-      context.fillRect(0, 0, bounds.width, bounds.height);
-    }
-  }, [heroImageRef, stageRef]);
-
-  const seekAndPaint = useCallback((progress: number) => {
-    currentProgressRef.current = progress;
-    const video = sequenceRef.current.video;
-    if (!video || sequenceRef.current.frames) {
-      paintRef.current?.(progress);
-      return;
-    }
-
-    const now = performance.now();
-    if (video.seeking || now - videoSeekAtRef.current < 34) return;
-    videoSeekAtRef.current = now;
-    const duration = Number.isFinite(video.duration) ? video.duration : 0;
-    const targetTime = Math.max(0, Math.min(duration, progress * duration));
-    if (Math.abs(video.currentTime - targetTime) < 0.025) {
-      paintRef.current?.(progress);
-    } else {
-      video.currentTime = targetTime;
-    }
-  }, []);
 
   useEffect(() => {
     if (!enabled) return;
-    let cancelled = false;
-    let activeVideo: HTMLVideoElement | null = null;
-    const media = sequenceRef.current;
-    const heroImage = heroImageRef.current;
-    media.heroFallback = heroImage;
-    if (heroImage?.complete && heroImage.naturalWidth) setIsReady(true);
+    const stage = stageRef.current;
+    const hero = heroImageRef.current;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d", { alpha: false });
+    if (!stage || !hero || !canvas || !ctx) return;
 
-    const loadAssets = async () => {
+    let disposed = false;
+    let video: HTMLVideoElement | null = null;
+    let frames: HTMLImageElement[] | null = null;
+    let laptop: HTMLImageElement | null = null;
+    let ready = false;
+    let forward = false;
+    let failed = false;
+    const motion = { progress: 0, blend: 0 };
+    const background = getComputedStyle(stage).getPropertyValue("--color-charcoal").trim();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    // Keep the last decoded pixels on screen throughout asynchronous MP4 seeks.
+    const paint = () => {
+      const frame = frames?.[Math.round(motion.progress * (FRAME_COUNT - 1))];
+      const source = frame ?? video;
+      if (!source || (video && (video.seeking || video.readyState < 2))) return;
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!width || !height) return;
+      const ratio = Math.min(window.devicePixelRatio, 2);
+      const w = Math.round(width * ratio);
+      const h = Math.round(height * ratio);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.fillStyle = background;
+      ctx.fillRect(0, 0, width, height);
+
+      const sw = source instanceof HTMLVideoElement ? source.videoWidth : source.naturalWidth;
+      const sh = source instanceof HTMLVideoElement ? source.videoHeight : source.naturalHeight;
+      const p = video ? video.currentTime / video.duration : motion.progress;
+      const t = Math.min(1, p / 0.85);
+      const ease = t * t * (3 - 2 * t);
+      const start = parseObjectPosition(getComputedStyle(hero).objectPosition);
+      const cover = Math.max(width / sw, height / sh);
+      // The floating laptop spans 66% of the original width and 74% of its height.
+      const end = Math.min(cover, width / (sw * 0.74), height / (sh * 0.84));
+      const scale = cover + (end - cover) * ease;
+      const dw = sw * scale;
+      const dh = sh * scale;
+      const x = (width - dw) * (start.x + (0.5 - start.x) * ease);
+      const y = (height - dh) * (start.y + (0.5 - start.y) * ease);
+      ctx.drawImage(source, x, y, dw, dh);
+      if (laptop && motion.blend > 0) {
+        ctx.globalAlpha = motion.blend;
+        ctx.drawImage(laptop, x, y, dw, dh);
+        ctx.globalAlpha = 1;
+      }
+    };
+
+    const render = (alreadyPainted = false) => {
+      if (video) {
+        if (video.seeking) return;
+        const target = motion.progress * Math.max(0, video.duration - 0.01);
+        if (Math.abs(video.currentTime - target) > 0.012) {
+          video.currentTime = target;
+          return;
+        }
+      }
+      if (!alreadyPainted) paint();
+    };
+
+    const phase = (value: CinematicPhase) => {
+      stage.dataset.cinematicPhase = canvas.dataset.transitionPhase = value;
+      stage.inert = value !== "HERO";
+    };
+    phase("HERO");
+    let timeline: gsap.core.Timeline;
+    const context = gsap.context(() => {
+      timeline = gsap.timeline({
+        paused: true,
+        onComplete: () => phase("LAPTOP"),
+        onReverseComplete: () => phase("HERO"),
+      });
+      timeline
+        .to(canvas, { autoAlpha: 1, duration: 0.24, ease: "none" })
+        .to(motion, { progress: 1, duration: FRAME_DURATION, ease: "power1.inOut", onUpdate: render })
+        .to(motion, { blend: 1, duration: 0.32, ease: "none", onUpdate: paint });
+    }, stage);
+
+    const play = () => {
+      phase(forward ? "TRANSITION_FORWARD" : "TRANSITION_REVERSE");
+      if (reduced.matches || timeline.progress() === Number(forward)) {
+        timeline.pause().progress(Number(forward));
+        phase(forward ? "LAPTOP" : "HERO");
+      } else if (forward) {
+        timeline.play();
+      } else {
+        timeline.reverse();
+      }
+    };
+
+    const prepare = async () => {
       const manifest = await loadAssetManifest();
-      if (cancelled) return;
-      if (manifest.laptop) {
-        try {
-          const laptop = await loadImage(LAPTOP_SRC, true);
-          if (!cancelled) {
-            media.laptop = laptop;
-            setHasLaptopImage(true);
-          }
-        } catch {
-          // Keep the final video frame as the laptop-stage fallback.
-        }
-      }
-
-      if (manifest.frameSequence) {
-        try {
-          const [first, last] = await Promise.all([
-            loadImage(`${FRAME_BASE}0001.webp`, true),
-            loadImage(`${FRAME_BASE}${String(FRAME_COUNT).padStart(4, "0")}.webp`, true),
-          ]);
-          if (cancelled) return;
-
-          const frames: FrameImage[] = new Array(FRAME_COUNT);
-          frames[0] = first;
-          frames[FRAME_COUNT - 1] = last;
-          media.frames = frames;
-          setIsReady(true);
-          paintRef.current?.(0);
-
-          // Progressive batches avoid blocking transition start on every frame.
-          for (let start = 1; start < FRAME_COUNT - 1; start += 8) {
-            const batch = Array.from(
-              { length: Math.min(8, FRAME_COUNT - 1 - start) },
-              (_, offset) => start + offset
-            );
-            const loaded = await Promise.all(batch.map(async (index) => {
-              const path = `${FRAME_BASE}${String(index + 1).padStart(4, "0")}.webp`;
-              try {
-                return [index, await loadImage(path)] as const;
-              } catch {
-                return [index, undefined] as const;
-              }
-            }));
-            if (cancelled) return;
-            loaded.forEach(([index, frame]) => { frames[index] = frame; });
-            paintRef.current?.(currentProgressRef.current);
-          }
-          return;
-        } catch {
-          media.frames = null;
-        }
-      }
-
-      // FFmpeg is not required by the client: if no pre-extracted frames exist, use the MP4 directly.
+      if (disposed) return;
+      const still = manifest.laptop ? loadImage(LAPTOP_SRC).catch(() => null) : null;
       if (manifest.video) {
-        try {
-          activeVideo = await loadVideo(VIDEO_SRC);
-          if (cancelled) {
-            activeVideo.pause();
-            activeVideo.removeAttribute("src");
-            activeVideo.load();
-            return;
-          }
-          media.video = activeVideo;
-          activeVideo.onseeked = () => paintRef.current?.(currentProgressRef.current);
-          setIsReady(true);
-          paintRef.current?.(0);
-          return;
-        } catch {
-          // The hero remains usable if the MP4 is corrupt or unsupported.
+        video = await loadVideo(VIDEO_SRC).catch(() => null);
+        if (video && !disposed) {
+          video.onseeked = () => {
+            paint();
+            render(true);
+          };
         }
       }
-
-      if (!cancelled) {
-        // Use the source hero image as a functional, reversible camera-zoom fallback.
-        media.heroFallback = heroImageRef.current;
-        setIsReady(Boolean(media.heroFallback?.naturalWidth));
-      }
-    };
-
-    void loadAssets();
-    return () => {
-      cancelled = true;
-      activeVideo?.pause();
-      if (activeVideo) {
-        activeVideo.onseeked = null;
-        activeVideo.removeAttribute("src");
-        activeVideo.load();
-      }
-      media.frames = null;
-      media.video = null;
-      media.laptop = null;
-      media.heroFallback = null;
-    };
-  }, [enabled, heroImageRef]);
-
-  useEffect(() => {
-    const stage = stageRef.current;
-    const canvas = canvasRef.current;
-    if (!stage || !canvas) return;
-
-    paintRef.current = (progress: number, laptop = phaseRef.current === "LAPTOP") => {
-      drawProgress(progress, laptop);
-    };
-    const onResize = () => {
-      if (phaseRef.current !== "HERO") paintRef.current?.(currentProgressRef.current);
-    };
-    const observer = new ResizeObserver(onResize);
-    observer.observe(stage);
-    window.addEventListener("resize", onResize);
-    window.addEventListener("orientationchange", onResize);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("orientationchange", onResize);
-      paintRef.current = null;
-    };
-  }, [drawProgress, stageRef]);
-
-  const getHeroFadeTargets = useCallback(() => {
-    const stage = stageRef.current;
-    if (!stage) return [];
-    return Array.from(stage.querySelectorAll<HTMLElement>(
-      ".hero-split-wordmark, header[aria-label='Primary navigation'], .hero-role-position, .hero-intro-position, .hero-card-assembly, #scroll-into-work"
-    ));
-  }, [stageRef]);
-
-  const requestTransition = useCallback((direction: DiveDirection) => {
-    const current = phaseRef.current;
-    const valid = (direction === "forward" && current === "HERO") ||
-      (direction === "reverse" && current === "LAPTOP");
-    if (!valid) return;
-    if (!isReady) {
-      onUnavailable();
-      return;
-    }
-
-    transitionRef.current?.kill();
-    completionTweensRef.current.forEach((tween) => tween.kill());
-    completionTweensRef.current = [];
-    if (completionFrameRef.current !== null) {
-      cancelAnimationFrame(completionFrameRef.current);
-      completionFrameRef.current = null;
-    }
-    const forward = direction === "forward";
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const canvas = canvasRef.current;
-    const canvasLayer = canvasLayerRef.current;
-    const laptopLayer = laptopLayerRef.current;
-    if (!canvas || !canvasLayer) return;
-
-    const targets = getHeroFadeTargets();
-    const proxy = { progress: forward ? 0 : 1 };
-    const duration = reduceMotion ? 0.28 : FRAME_DURATION;
-    const fadeDuration = reduceMotion ? 0.2 : 0.4;
-
-    setCurrentPhase(forward ? "TRANSITION_FORWARD" : "TRANSITION_REVERSE");
-    lockPage(true);
-    setShowCanvas(true);
-    setShowLaptopImage(!forward && hasLaptopImage);
-    gsap.set(canvasLayer, { opacity: forward || hasLaptopImage ? 0 : 1 });
-    if (laptopLayer) {
-      gsap.set(laptopLayer, { opacity: !forward && hasLaptopImage ? 1 : 0 });
-    }
-    if (forward) {
-      seekAndPaint(0);
-    } else {
-      seekAndPaint(1);
-    }
-
-    const timeline = gsap.timeline({
-      onComplete: () => {
-        if (forward) {
-          setCurrentPhase("LAPTOP");
-          if (hasLaptopImage && laptopLayer && canvasLayer) {
-            setShowLaptopImage(true);
-            completionFrameRef.current = requestAnimationFrame(() => {
-              completionTweensRef.current = [
-                gsap.to(laptopLayer, { opacity: 1, duration: 0.32, ease: "power2.out" }),
-                gsap.to(canvasLayer, { opacity: 0, duration: 0.32, ease: "power2.out" }),
-              ];
-            });
-          } else {
-            seekAndPaint(1);
-          }
-          // Keep the page locked at the final cinematic laptop stage.
-          return;
+      if (!video && manifest.frameSequence && !disposed) {
+        const sequence: HTMLImageElement[] = [];
+        for (let i = 1; i <= FRAME_COUNT && !disposed; i += 8) {
+          const batch = Array.from({ length: Math.min(8, FRAME_COUNT - i + 1) },
+            (_, j) => loadImage(`${FRAME_BASE}${String(i + j).padStart(4, "0")}.webp`));
+          sequence.push(...await Promise.all(batch));
         }
-
-        setShowLaptopImage(false);
-        completionTweensRef.current = [gsap.to(canvasLayer, {
-          opacity: 0,
-          duration: fadeDuration,
-          ease: "power2.out",
-          onComplete: () => {
-            setShowCanvas(false);
-            completionTweensRef.current = [gsap.to(targets, {
-              opacity: 1,
-              duration: reduceMotion ? 0.2 : 0.38,
-              stagger: 0.012,
-              ease: "power2.out",
-              onComplete: () => {
-                setCurrentPhase("HERO");
-                lockPage(false);
-              },
-            })];
-          },
-        })];
-      },
+        frames = sequence;
+      }
+      laptop = await still;
+      if (disposed) return;
+      if (!video && !frames) throw new Error("No playable dive media");
+      paint();
+      ready = true;
+      if (forward) play();
+    };
+    void prepare().catch(() => {
+      if (disposed) return;
+      failed = true;
+      if (forward) onUnavailable();
     });
-    transitionRef.current = timeline;
 
-    if (forward) {
-      timeline.to(canvasLayer, { opacity: 1, duration: fadeDuration, ease: "power2.out" }, 0);
-      timeline.to(targets, {
-        opacity: 0,
-        duration: fadeDuration,
-        stagger: 0.012,
-        ease: "power2.out",
-      }, 0);
-    } else {
-      if (hasLaptopImage && laptopLayer) {
-        timeline.to(canvasLayer, { opacity: 1, duration: fadeDuration, ease: "power2.out" }, 0);
-        timeline.to(laptopLayer, { opacity: 0, duration: fadeDuration, ease: "power2.out" }, 0);
-      }
-      timeline.to(targets, {
-        opacity: 0,
-        duration: fadeDuration,
-        stagger: 0.008,
-        ease: "power2.out",
-      }, 0);
-    }
-
-    timeline.to(proxy, {
-      progress: forward ? 1 : 0,
-      duration,
-      ease: reduceMotion ? "power1.out" : "power2.inOut",
-      onUpdate: () => seekAndPaint(proxy.progress),
-    }, 0);
-  }, [
-    getHeroFadeTargets,
-    hasLaptopImage,
-    isReady,
-    lockPage,
-    onUnavailable,
-    seekAndPaint,
-    setCurrentPhase,
-  ]);
-
-  useEffect(() => {
-    requestRef.current = requestTransition;
-    return () => {
-      requestRef.current = null;
+    const request = (direction: DiveDirection) => {
+      if (failed) return onUnavailable();
+      const next = direction === "forward";
+      if (next === forward) return;
+      forward = next;
+      if (ready) play();
     };
-  }, [requestRef, requestTransition]);
-
-  useEffect(() => {
-    if (!enabled) return;
-    let touchStart: { x: number; y: number } | null = null;
-    const clearConsumedGesture = () => {
-      gestureConsumedRef.current = false;
-      gestureTimerRef.current = null;
+    const gesture = (delta: number, event: Event) => {
+      if (failed || stage.querySelector('[role="dialog"]')) return;
+      if ((delta > 0) === forward && !timeline.isActive()) return;
+      if (event.cancelable) event.preventDefault();
+      request(delta > 0 ? "forward" : "reverse");
     };
-    const refreshGestureTimer = () => {
-      if (gestureTimerRef.current !== null) window.clearTimeout(gestureTimerRef.current);
-      gestureTimerRef.current = window.setTimeout(clearConsumedGesture, 260);
-    };
-
+    let wheel = 0;
+    let last = 0;
     const onWheel = (event: WheelEvent) => {
-      const current = phaseRef.current;
-      const inTransition = current === "TRANSITION_FORWARD" || current === "TRANSITION_REVERSE";
-      if (inTransition || gestureConsumedRef.current) {
-        if (inTransition || current === "LAPTOP") event.preventDefault();
-        refreshGestureTimer();
-        return;
-      }
-      if (Math.abs(event.deltaY) < 24) return;
-      const direction = event.deltaY > 0 ? "forward" : "reverse";
-      const allowed = (direction === "forward" && current === "HERO") ||
-        (direction === "reverse" && current === "LAPTOP");
-      if (!allowed) return;
-      if (isReady) {
-        event.preventDefault();
-        gestureConsumedRef.current = true;
-        refreshGestureTimer();
-        requestRef.current?.(direction);
-      }
+      if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      if (event.timeStamp - last > 160 || wheel * event.deltaY < 0) wheel = 0;
+      last = event.timeStamp;
+      wheel += event.deltaY * (event.deltaMode ? 16 : 1);
+      if (Math.abs(wheel) >= 8) gesture(wheel, event);
     };
-
-    const onTouchStart = (event: TouchEvent) => {
-      const touch = event.touches[0];
-      touchStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
+    let start: Touch | undefined;
+    const onStart = (e: TouchEvent) => {
+      start = e.touches.length === 1 ? e.touches[0] : undefined;
     };
-    const onTouchMove = (event: TouchEvent) => {
-      const current = phaseRef.current;
-      if (current === "TRANSITION_FORWARD" || current === "TRANSITION_REVERSE" || current === "LAPTOP") {
-        event.preventDefault();
+    const onMove = (e: TouchEvent) => {
+      if (!start || e.touches.length !== 1) return;
+      const dy = start.clientY - e.touches[0].clientY;
+      if (Math.abs(dy) <= Math.abs(start.clientX - e.touches[0].clientX)) return;
+      if (Math.abs(dy) >= 24) {
+        gesture(dy, e);
+        start = undefined;
       }
     };
-    const onTouchEnd = (event: TouchEvent) => {
-      const start = touchStart;
-      const touch = event.changedTouches[0];
-      touchStart = null;
-      if (!start || !touch || gestureConsumedRef.current) return;
-      const deltaY = start.y - touch.clientY;
-      if (Math.abs(deltaY) < 55) return;
-      const current = phaseRef.current;
-      const direction = deltaY > 0 ? "forward" : "reverse";
-      const allowed = (direction === "forward" && current === "HERO") ||
-        (direction === "reverse" && current === "LAPTOP");
-      if (!allowed || !isReady) return;
-      event.preventDefault();
-      gestureConsumedRef.current = true;
-      refreshGestureTimer();
-      requestRef.current?.(direction);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || (e.target instanceof HTMLElement &&
+        e.target.closest("input, textarea, select, [contenteditable]"))) return;
+      if (["ArrowDown", "PageDown"].includes(e.key)) gesture(1, e);
+      if (["ArrowUp", "PageUp", "Escape"].includes(e.key) && forward) gesture(-1, e);
     };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.isContentEditable || ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(target?.tagName ?? "")) return;
-      const current = phaseRef.current;
-      const forward = (event.key === "ArrowDown" || event.key === "PageDown") && current === "HERO";
-      const reverse = (event.key === "ArrowUp" || event.key === "PageUp") && current === "LAPTOP";
-      if ((forward || reverse) && isReady) {
-        event.preventDefault();
-        requestRef.current?.(forward ? "forward" : "reverse");
-      }
-    };
-
+    requestRef.current = request;
+    const observer = new ResizeObserver(paint);
+    observer.observe(canvas);
     window.addEventListener("wheel", onWheel, { passive: false });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: false });
-    window.addEventListener("touchend", onTouchEnd, { passive: false });
-    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("touchstart", onStart, { passive: true });
+    window.addEventListener("touchmove", onMove, { passive: false });
+    window.addEventListener("keydown", onKey);
     return () => {
+      disposed = true;
+      observer.disconnect();
       window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("keydown", onKeyDown);
-      if (gestureTimerRef.current !== null) window.clearTimeout(gestureTimerRef.current);
-      transitionRef.current?.kill();
-      completionTweensRef.current.forEach((tween) => tween.kill());
-      completionTweensRef.current = [];
-      if (completionFrameRef.current !== null) cancelAnimationFrame(completionFrameRef.current);
-      lockPage(false);
+      window.removeEventListener("touchstart", onStart);
+      window.removeEventListener("touchmove", onMove);
+      window.removeEventListener("keydown", onKey);
+      requestRef.current = null;
+      context.revert();
+      phase("HERO");
+      if (video) {
+        video.onseeked = null;
+        video.removeAttribute("src");
+        video.load();
+      }
     };
-  }, [enabled, isReady, lockPage, requestRef]);
-
-  useEffect(() => () => {
-    transitionRef.current?.kill();
-    completionTweensRef.current.forEach((tween) => tween.kill());
-    if (completionFrameRef.current !== null) cancelAnimationFrame(completionFrameRef.current);
-    lockPage(false);
-    const video = sequenceRef.current.video;
-    video?.pause();
-    if (video) {
-      video.removeAttribute("src");
-      video.load();
-    }
-  }, [lockPage]);
+  }, [enabled, heroImageRef, onUnavailable, requestRef, stageRef]);
 
   return (
-    <div
-      className="cinematic-transition-layer pointer-events-none absolute inset-0 z-[60]"
-      data-transition-phase={phase}
+    <canvas
+      ref={canvasRef}
       aria-hidden="true"
-      style={{ visibility: showCanvas || showLaptopImage ? "visible" : "hidden" }}
-    >
-      <div ref={canvasLayerRef} className="absolute inset-0" style={{ opacity: 0 }}>
-        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-      </div>
-      {hasLaptopImage && (
-        <div
-          ref={laptopLayerRef}
-          className="absolute inset-0 bg-[#242326]"
-          style={{ opacity: 0 }}
-        >
-          {/* Static destination image uses the same full-stage cover/contain geometry as the canvas. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={LAPTOP_SRC}
-            alt=""
-            className="cinematic-laptop-image absolute inset-0 h-full w-full object-cover object-center"
-          />
-          {/* Reserved blank screen overlay for the later real project-video showcase. */}
-          <div className="pointer-events-none absolute inset-0" data-laptop-screen-stage />
-        </div>
-      )}
-    </div>
+      className="pointer-events-none fixed inset-0 z-[60] h-dvh w-full"
+      style={{ visibility: "hidden", opacity: 0 }}
+    />
   );
 }
