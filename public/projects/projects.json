@@ -1,0 +1,44 @@
+[
+  {
+    "title": "INTEL-X",
+    "repositoryUrl": "https://github.com/sristisingh67-dev/INTEL-X-PROJECT.git",
+    "liveUrl": "https://intel-x-project-7uvrj5d5b-sristisingh67.vercel.app",
+    "stack": [
+      "React",
+      "Vite",
+      "Tailwind CSS",
+      "Lucide"
+    ],
+    "video": "intel-x.mp4",
+    "description": "A technology event landing page with an animated world map and an intelligence-themed interface."
+  },
+  {
+    "title": "LEAD Contact Page",
+    "repositoryUrl": "https://github.com/sristisingh67-dev/Lead-Society-Contact-US-2-.git",
+    "liveUrl": "https://lead-society-contact-us-2.vercel.app/",
+    "stack": [
+      "React",
+      "Vite",
+      "EmailJS",
+      "Lucide React",
+      "React Icons"
+    ],
+    "video": "lead-contact.mp4",
+    "description": "A contact page for LEAD Society with an animated background, social links and a message form."
+  },
+  {
+    "title": "Obscura CTF",
+    "repositoryUrl": "https://github.com/LEAD-Society-Thapar/Obscura-CTF.git",
+    "liveUrl": "https://obscura.leadtiet.in/",
+    "stack": [
+      "React",
+      "React Router",
+      "Vite",
+      "Tailwind CSS",
+      "Node.js",
+      "Express"
+    ],
+    "video": "obscura.mp4",
+    "description": "A student capture-the-flag event with five film-themed acts, public rules and a registered-team login."
+  }
+]
