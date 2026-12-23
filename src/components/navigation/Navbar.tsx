@@ -16,7 +16,7 @@ export interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { id: "home", label: "Home", href: "#hero", implemented: true },
   { id: "work", label: "Work", href: "#work", implemented: false },
-  { id: "about", label: "About", href: "#about", implemented: false },
+  { id: "about", label: "About", href: "#about", implemented: true },
   { id: "skills", label: "Skills", href: "#skills", implemented: false },
   { id: "contact", label: "Contact", href: "#contact", implemented: false },
 ];

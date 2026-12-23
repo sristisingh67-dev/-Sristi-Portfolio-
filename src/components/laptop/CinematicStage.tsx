@@ -1,6 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
+import "./showcase.css";
+import projects from "../../../public/projects/projects.json";
+import { useProjectSelection } from "@/components/ProjectSelection";
 import gsap from "gsap";
 import type { ImagePoint } from "@/lib/image-geometry";
 
@@ -24,6 +29,71 @@ const FRAME_DURATION = 2.65;
 const FRAME_BASE = "/assets/videos/dive-frames/frame-";
 const VIDEO_SRC = "/assets/videos/dive.mp4";
 const LAPTOP_SRC = "/assets/laptop/laptop-only.png";
+
+// Inner display, excluding the webcam and hinge, in laptop-only.png pixels.
+const screen = { x: 392 / 1671, y: 143 / 941, width: 890 / 1671, height: 511 / 941 };
+
+function ProjectVideo({ src }: { src: string }) {
+  return (
+    <video
+      src={src}
+      muted
+      playsInline
+      loop
+      preload="auto"
+      aria-hidden="true"
+      className="absolute inset-0 h-full w-full object-cover"
+    />
+  );
+}
+
+const numberLabel = (n: number) => String(n).padStart(2, "0");
+
+function ProjectDetails({ active, select }: { active: number; select: (index: number) => void }) {
+  const item = projects[active];
+  return (
+    <section className="project-showcase" aria-label="Selected work">
+      <h2>Selected work</h2>
+      <div className="work-explore" aria-hidden="true">
+        Explore projects <ChevronDown size={15} />
+      </div>
+      <nav aria-label="Choose project">
+        {projects.map(({ title, video }, i) => (
+          <button
+            key={video}
+            type="button"
+            aria-label={title}
+            aria-current={i === active ? "true" : undefined}
+            onClick={() => select(i)}
+          >
+            <span>{numberLabel(i + 1)}</span>
+          </button>
+        ))}
+      </nav>
+      <div className="work-footer" aria-live="polite" aria-atomic="true">
+        <div className="work-count">
+          <strong>{numberLabel(active + 1)}</strong> / {numberLabel(projects.length)}
+        </div>
+        <div className="work-identity" key={item.video}>
+          <h3>{item.title}</h3>
+          <span>{item.category}</span>
+        </div>
+        <p className="work-summary" key={item.description}>{item.description}</p>
+        <p className="work-stack" key={item.title}>{item.stack.join(" · ")}</p>
+        <div className="work-links">
+          {item.liveUrl && (
+            <a href={item.liveUrl} target="_blank" rel="noopener noreferrer">
+              Live Site <ArrowUpRight size={14} />
+            </a>
+          )}
+          <a href={item.repositoryUrl} target="_blank" rel="noopener noreferrer">
+            GitHub <ArrowUpRight size={14} />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function parseObjectPosition(value: string): ImagePoint {
   const [rawX = "50%", rawY = "50%"] = value.trim().split(/\s+/);
@@ -99,15 +169,91 @@ export function CinematicStage({
   onUnavailable,
 }: CinematicStageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const projectRef = useRef<HTMLDivElement>(null);
+  const selectRef = useRef<((next: number) => void) | null>(null);
+  const { active, selectProject } = useProjectSelection();
+  const [showDetails, setShowDetails] = useState(false);
+  const syncSelection = useRef<((next: number) => void) | null>(null);
 
   useEffect(() => {
     if (!enabled) return;
     const stage = stageRef.current;
     const hero = heroImageRef.current;
     const canvas = canvasRef.current;
+    const project = projectRef.current;
     const ctx = canvas?.getContext("2d", { alpha: false });
-    if (!stage || !hero || !canvas || !ctx) return;
+    if (!stage || !hero || !canvas || !ctx || !project) return;
 
+    const clips = Array.from(project.querySelectorAll("video"));
+    let index = 0;
+    let fade: gsap.core.Tween | undefined;
+    let pending: HTMLVideoElement | undefined;
+    clips.forEach((clip, i) => {
+      clip.style.opacity = i === 0 ? "1" : "0";
+      clip.style.zIndex = "0";
+    });
+    const playClip = (clip: HTMLVideoElement) => {
+      clip.playbackRate = 2;
+      void clip.play().catch(() => {
+        // Reversing the dive can interrupt a pending play request.
+      });
+    };
+    const switchTo = (next: number) => {
+      const outgoing = clips[index];
+      const incoming = clips[next];
+      const clearPending = () => {
+        incoming.onloadeddata = incoming.onerror = null;
+        pending = undefined;
+      };
+      const begin = () => {
+        clearPending();
+        outgoing.pause();
+        index = next;
+        selectProject(index);
+        playClip(incoming);
+        syncProject();
+        // Blend over an opaque paused frame so the screen never dims mid-fade.
+        incoming.style.zIndex = "1";
+        fade = gsap.to(incoming, {
+          opacity: 1,
+          duration: 0.5,
+          ease: "power1.inOut",
+          onComplete: () => {
+            outgoing.style.opacity = "0";
+            incoming.style.zIndex = "0";
+            fade = undefined;
+          },
+        });
+      };
+      if (incoming.readyState >= 2) return begin();
+      pending = incoming;
+      incoming.onloadeddata = begin;
+      incoming.onerror = clearPending;
+      incoming.load();
+    };
+
+    selectRef.current = (next) => {
+      if (canvas.dataset.transitionPhase === "LAPTOP" && !pending && !fade && next !== index) {
+        switchTo(next);
+      }
+    };
+    // A selection made below the stage only needs to cue the corresponding clip.
+    syncSelection.current = (next) => {
+      if (index === next && !pending) return;
+      if (pending) pending.onloadeddata = pending.onerror = null;
+      pending = undefined;
+      fade?.kill();
+      fade = undefined;
+      index = next;
+      clips.forEach((clip, i) => {
+        clip.style.opacity = i === index ? "1" : "0";
+        clip.style.zIndex = "0";
+        if (i !== index) clip.pause();
+      });
+      if (canvas.dataset.transitionPhase === "LAPTOP" && window.scrollY < canvas.clientHeight) {
+        playClip(clips[index]);
+      }
+    };
     let disposed = false;
     let video: HTMLVideoElement | null = null;
     let frames: HTMLImageElement[] | null = null;
@@ -118,6 +264,15 @@ export function CinematicStage({
     const motion = { progress: 0, blend: 0 };
     const background = getComputedStyle(stage).getPropertyValue("--color-charcoal").trim();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let hasProjectFrame = false;
+    const syncProject = () => {
+      if (laptop && !video?.seeking && canvas.dataset.transitionPhase === "LAPTOP" && clips[index].readyState >= 2) {
+        hasProjectFrame = true;
+      }
+      // Fade the paused frame with the laptop on reverse, including direction changes.
+      project.style.opacity = String(hasProjectFrame ? motion.blend : 0);
+      if (motion.blend === 0) hasProjectFrame = false;
+    };
 
     // Keep the last decoded pixels on screen throughout asynchronous MP4 seeks.
     const paint = () => {
@@ -157,7 +312,14 @@ export function CinematicStage({
         ctx.globalAlpha = motion.blend;
         ctx.drawImage(laptop, x, y, dw, dh);
         ctx.globalAlpha = 1;
+        Object.assign(project.style, {
+          left: `${x + dw * screen.x}px`,
+          top: `${y + dh * screen.y}px`,
+          width: `${dw * screen.width}px`,
+          height: `${dh * screen.height}px`,
+        });
       }
+      if (hasProjectFrame || motion.blend > 0) syncProject();
     };
 
     const render = (alreadyPainted = false) => {
@@ -172,9 +334,21 @@ export function CinematicStage({
       if (!alreadyPainted) paint();
     };
 
+    clips.forEach((clip) => clip.addEventListener("loadeddata", syncProject));
     const phase = (value: CinematicPhase) => {
       stage.dataset.cinematicPhase = canvas.dataset.transitionPhase = value;
       stage.inert = value !== "HERO";
+      setShowDetails(value === "LAPTOP" && !!laptop);
+      if (value === "LAPTOP" && laptop) {
+        syncProject();
+        playClip(clips[index]);
+      } else {
+        clips[index].pause();
+        if (value === "HERO") {
+          hasProjectFrame = false;
+          project.style.opacity = "0";
+        }
+      }
     };
     phase("HERO");
     let timeline: gsap.core.Timeline;
@@ -244,40 +418,82 @@ export function CinematicStage({
       forward = next;
       if (ready) play();
     };
-    const gesture = (delta: number, event: Event) => {
-      if (failed || stage.querySelector('[role="dialog"]')) return;
-      if ((delta > 0) === forward && !timeline.isActive()) return;
-      if (event.cancelable) event.preventDefault();
+    const captures = (delta: number) => {
+      if (failed || window.scrollY > 0 || stage.querySelector('[role="dialog"]')) return false;
+      if (fade || pending || timeline.isActive()) return true;
+      if (canvas.dataset.transitionPhase === "LAPTOP") {
+        return delta < 0 || index < clips.length - 1;
+      }
+      return delta > 0 || forward;
+    };
+    const gesture = (delta: number) => {
+      if (fade || pending) return;
+      if (canvas.dataset.transitionPhase === "LAPTOP") {
+        const next = index + Math.sign(delta);
+        if (next >= 0) return switchTo(next);
+      }
       request(delta > 0 ? "forward" : "reverse");
     };
     let wheel = 0;
-    let last = 0;
+    let last = -Infinity;
+    let consumed = false;
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-      if (event.timeStamp - last > 160 || wheel * event.deltaY < 0) wheel = 0;
+      // Require a quiet gap before accepting another same-direction trackpad burst.
+      if (event.timeStamp - last > 200 || wheel * event.deltaY < 0) {
+        wheel = 0;
+        consumed = false;
+      }
       last = event.timeStamp;
+      if (!consumed && !captures(event.deltaY)) return;
+      if (event.cancelable) event.preventDefault();
+      if (consumed) return;
       wheel += event.deltaY * (event.deltaMode ? 16 : 1);
-      if (Math.abs(wheel) >= 8) gesture(wheel, event);
+      if (Math.abs(wheel) >= 8) {
+        consumed = true;
+        gesture(wheel);
+      }
     };
     let start: Touch | undefined;
+    let swiped = false;
     const onStart = (e: TouchEvent) => {
+      swiped = false;
       start = e.touches.length === 1 ? e.touches[0] : undefined;
     };
     const onMove = (e: TouchEvent) => {
       if (!start || e.touches.length !== 1) return;
       const dy = start.clientY - e.touches[0].clientY;
-      if (Math.abs(dy) <= Math.abs(start.clientX - e.touches[0].clientX)) return;
-      if (Math.abs(dy) >= 24) {
-        gesture(dy, e);
-        start = undefined;
+      if (!swiped && (Math.abs(dy) <= Math.abs(start.clientX - e.touches[0].clientX) || !captures(dy))) return;
+      if (e.cancelable) e.preventDefault();
+      if (!swiped && Math.abs(dy) >= 24) {
+        swiped = true;
+        gesture(dy);
       }
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || (e.target instanceof HTMLElement &&
         e.target.closest("input, textarea, select, [contenteditable]"))) return;
-      if (["ArrowDown", "PageDown"].includes(e.key)) gesture(1, e);
-      if (["ArrowUp", "PageUp", "Escape"].includes(e.key) && forward) gesture(-1, e);
+      const down = ["ArrowDown", "PageDown"].includes(e.key);
+      if (!down && !["ArrowUp", "PageUp", "Escape"].includes(e.key)) return;
+      const delta = down ? 1 : -1;
+      if (!captures(delta)) return;
+      e.preventDefault();
+      if (!e.repeat) gesture(delta);
     };
+    // Direct anchor navigation can leave home without running the dive.
+    const syncHomePosition = () => stage.toggleAttribute("data-away-from-home", window.scrollY > 0);
+    syncHomePosition();
+    // Let both fixed layers travel with the page beyond the final project.
+    const onScroll = () => {
+      syncHomePosition();
+      const offset = window.scrollY > 0 ? `0 -${window.scrollY}px` : "";
+      canvas.style.translate = project.style.translate = offset;
+      if (canvas.dataset.transitionPhase !== "LAPTOP") return;
+      const clip = clips[index];
+      if (window.scrollY >= canvas.clientHeight) clip.pause();
+      else if (clip.paused) playClip(clip);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
     requestRef.current = request;
     const observer = new ResizeObserver(paint);
     observer.observe(canvas);
@@ -287,12 +503,20 @@ export function CinematicStage({
     window.addEventListener("keydown", onKey);
     return () => {
       disposed = true;
+      fade?.kill();
+      if (pending) pending.onloadeddata = pending.onerror = null;
+      clips.forEach((clip) => clip.removeEventListener("loadeddata", syncProject));
       observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      stage.removeAttribute("data-away-from-home");
+      canvas.style.translate = project.style.translate = "";
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onStart);
       window.removeEventListener("touchmove", onMove);
       window.removeEventListener("keydown", onKey);
       requestRef.current = null;
+      selectRef.current = null;
+      syncSelection.current = null;
       context.revert();
       phase("HERO");
       if (video) {
@@ -301,14 +525,34 @@ export function CinematicStage({
         video.load();
       }
     };
-  }, [enabled, heroImageRef, onUnavailable, requestRef, stageRef]);
+  }, [enabled, heroImageRef, onUnavailable, requestRef, stageRef, selectProject]);
+
+  useEffect(() => {
+    syncSelection.current?.(active);
+  }, [active, enabled, heroImageRef, onUnavailable, requestRef, stageRef]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[60] h-dvh w-full"
-      style={{ visibility: "hidden", opacity: 0 }}
-    />
+    <>
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[60] h-dvh w-full"
+        style={{ visibility: "hidden", opacity: 0 }}
+      />
+      <div
+        ref={projectRef}
+        className="pointer-events-none fixed z-[60] overflow-hidden"
+        style={{ opacity: 0 }}
+      >
+        {projects.map(({ video }) => (
+          <ProjectVideo key={video} src={`/projects/${video}`} />
+        ))}
+      </div>
+      {/* The hero containing the canvas is inert while the laptop is active. */}
+      {showDetails && createPortal(
+        <ProjectDetails active={active} select={(next) => selectRef.current?.(next)} />,
+        document.body,
+      )}
+    </>
   );
 }

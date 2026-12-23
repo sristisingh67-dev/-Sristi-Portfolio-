@@ -36,6 +36,18 @@
   margin-left: -88px;
   transform-origin: 50% 0;
   will-change: transform;
+  transition: opacity 300ms ease-out, visibility 0s;
+}
+
+/* Fade the group without disturbing the GSAP drop or pendulum rotation. */
+[data-hero-stage]:is([data-away-from-home], [data-cinematic-phase]:not([data-cinematic-phase="HERO"])) .hero-pendulum-body {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms ease-out, visibility 0s 200ms;
+}
+
+[data-hero-stage]:is([data-away-from-home], [data-cinematic-phase]:not([data-cinematic-phase="HERO"])) .hero-id-card {
+  pointer-events: none;
 }
 
 .hero-card-scale {

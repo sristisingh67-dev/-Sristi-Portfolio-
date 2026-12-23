@@ -1,6 +1,8 @@
 [
   {
+    "id": "intel-x",
     "title": "INTEL-X",
+    "category": "Event landing page",
     "repositoryUrl": "https://github.com/sristisingh67-dev/INTEL-X-PROJECT.git",
     "liveUrl": "https://intel-x-project-7uvrj5d5b-sristisingh67.vercel.app",
     "stack": [
@@ -13,7 +15,9 @@
     "description": "A technology event landing page with an animated world map and an intelligence-themed interface."
   },
   {
+    "id": "lead-contact",
     "title": "LEAD Contact Page",
+    "category": "Contact form",
     "repositoryUrl": "https://github.com/sristisingh67-dev/Lead-Society-Contact-US-2-.git",
     "liveUrl": "https://lead-society-contact-us-2.vercel.app/",
     "stack": [
@@ -27,7 +31,9 @@
     "description": "A contact page for LEAD Society with an animated background, social links and a message form."
   },
   {
+    "id": "obscura",
     "title": "Obscura CTF",
+    "category": "Capture the flag",
     "repositoryUrl": "https://github.com/LEAD-Society-Thapar/Obscura-CTF.git",
     "liveUrl": "https://obscura.leadtiet.in/",
     "stack": [

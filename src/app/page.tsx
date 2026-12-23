@@ -4,6 +4,9 @@ import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { Preloader } from "@/components/preloader/Preloader";
 import { Hero } from "@/components/hero/Hero";
+import { SkillsSection } from "@/components/skills/SkillsSection";
+import { ProjectProvider } from "@/components/ProjectSelection";
+import { AboutSection } from "@/components/about/AboutSection";
 
 const IS_DEV = process.env.NODE_ENV === "development";
 const HERO_ESSENTIAL_IMAGES = [
@@ -29,7 +32,11 @@ export default function HomePage() {
       />
 
       {/* Hero mounted underneath the preloader; entrance runs when preloader completes */}
-      <Hero isPreloaderComplete={isPreloaderDone} />
+      <ProjectProvider>
+        <Hero isPreloaderComplete={isPreloaderDone} />
+        <SkillsSection />
+      </ProjectProvider>
+      <AboutSection />
 
       {/* Development-only replay trigger */}
       {IS_DEV && isPreloaderDone && (
