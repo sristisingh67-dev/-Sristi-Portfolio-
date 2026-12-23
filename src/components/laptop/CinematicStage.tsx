@@ -34,6 +34,7 @@ interface MediaSet {
   frames: FrameImage[] | null;
   video: HTMLVideoElement | null;
   laptop: HTMLImageElement | null;
+  heroFallback: HTMLImageElement | null;
 }
 
 function parseObjectPosition(value: string): ImagePoint {
@@ -48,12 +49,19 @@ function parseObjectPosition(value: string): ImagePoint {
   return { x: parse(rawX, 0.5), y: parse(rawY, 0.5) };
 }
 
-async function assetExists(src: string): Promise<boolean> {
+interface AssetManifest {
+  frameSequence: boolean;
+  video: boolean;
+  laptop: boolean;
+}
+
+async function loadAssetManifest(): Promise<AssetManifest> {
   try {
-    const response = await fetch(src, { method: "HEAD", cache: "no-store" });
-    return response.ok;
+    const response = await fetch("/api/cinematic-assets", { cache: "no-store" });
+    if (!response.ok) throw new Error("Unable to inspect cinematic media");
+    return await response.json() as AssetManifest;
   } catch {
-    return false;
+    return { frameSequence: false, video: false, laptop: false };
   }
 }
 
@@ -105,7 +113,7 @@ export function CinematicStage({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const canvasLayerRef = useRef<HTMLDivElement>(null);
   const laptopLayerRef = useRef<HTMLDivElement>(null);
-  const sequenceRef = useRef<MediaSet>({ frames: null, video: null, laptop: null });
+  const sequenceRef = useRef<MediaSet>({ frames: null, video: null, laptop: null, heroFallback: null });
   const phaseRef = useRef<CinematicPhase>("HERO");
   const currentProgressRef = useRef(0);
   const transitionRef = useRef<gsap.core.Timeline | null>(null);
@@ -215,6 +223,50 @@ export function CinematicStage({
         parseObjectPosition(getComputedStyle(heroImage).objectPosition),
         fit
       );
+      return;
+    }
+
+    // Installed media is currently absent: create a continuous camera move from the original photograph.
+    // This is a genuine source-image crop (not a generated/placeholder laptop asset).
+    const fallback = media.heroFallback ?? heroImage;
+    const sourceWidth = fallback.naturalWidth || 1670;
+    const sourceHeight = fallback.naturalHeight || 942;
+    const objectPosition = parseObjectPosition(getComputedStyle(heroImage).objectPosition);
+    const coverScale = Math.max(bounds.width / sourceWidth, bounds.height / sourceHeight);
+    const startWidth = bounds.width / coverScale;
+    const startHeight = bounds.height / coverScale;
+    const startX = (sourceWidth - startWidth) * objectPosition.x;
+    const startY = (sourceHeight - startHeight) * objectPosition.y;
+
+    // Keep the crop at the stage aspect while moving into the laptop and supporting hand.
+    const targetAspect = bounds.width / bounds.height;
+    const targetHeight = targetAspect < 1
+      ? Math.min(sourceHeight * 0.82, sourceWidth / targetAspect)
+      : Math.min(sourceHeight * 0.42, sourceWidth / targetAspect);
+    const targetWidth = Math.min(sourceWidth, targetHeight * targetAspect);
+    const targetCenterX = sourceWidth * 0.72;
+    const targetCenterY = sourceHeight * 0.68;
+    const targetX = Math.max(0, Math.min(sourceWidth - targetWidth, targetCenterX - targetWidth / 2));
+    const targetY = Math.max(0, Math.min(sourceHeight - targetHeight, targetCenterY - targetHeight / 2));
+    const easedProgress = Math.max(0, Math.min(1, progress));
+    const sourceX = startX + (targetX - startX) * easedProgress;
+    const sourceY = startY + (targetY - startY) * easedProgress;
+    const cropWidth = startWidth + (targetWidth - startWidth) * easedProgress;
+    const cropHeight = startHeight + (targetHeight - startHeight) * easedProgress;
+    context.drawImage(
+      fallback,
+      sourceX,
+      sourceY,
+      cropWidth,
+      cropHeight,
+      0,
+      0,
+      bounds.width,
+      bounds.height
+    );
+    if (easedProgress < 0.015) {
+      context.fillStyle = "rgba(8, 8, 9, 0.16)";
+      context.fillRect(0, 0, bounds.width, bounds.height);
     }
   }, [heroImageRef, stageRef]);
 
@@ -243,11 +295,14 @@ export function CinematicStage({
     let cancelled = false;
     let activeVideo: HTMLVideoElement | null = null;
     const media = sequenceRef.current;
+    const heroImage = heroImageRef.current;
+    media.heroFallback = heroImage;
+    if (heroImage?.complete && heroImage.naturalWidth) setIsReady(true);
 
     const loadAssets = async () => {
-      const laptopAvailable = await assetExists(LAPTOP_SRC);
+      const manifest = await loadAssetManifest();
       if (cancelled) return;
-      if (laptopAvailable) {
+      if (manifest.laptop) {
         try {
           const laptop = await loadImage(LAPTOP_SRC, true);
           if (!cancelled) {
@@ -259,16 +314,11 @@ export function CinematicStage({
         }
       }
 
-      const firstUrl = `${FRAME_BASE}0001.webp`;
-      const lastUrl = `${FRAME_BASE}${String(FRAME_COUNT).padStart(4, "0")}.webp`;
-      const [hasFirst, hasLast] = await Promise.all([assetExists(firstUrl), assetExists(lastUrl)]);
-      if (cancelled) return;
-
-      if (hasFirst && hasLast) {
+      if (manifest.frameSequence) {
         try {
           const [first, last] = await Promise.all([
-            loadImage(firstUrl, true),
-            loadImage(lastUrl, true),
+            loadImage(`${FRAME_BASE}0001.webp`, true),
+            loadImage(`${FRAME_BASE}${String(FRAME_COUNT).padStart(4, "0")}.webp`, true),
           ]);
           if (cancelled) return;
 
@@ -304,7 +354,7 @@ export function CinematicStage({
       }
 
       // FFmpeg is not required by the client: if no pre-extracted frames exist, use the MP4 directly.
-      if (await assetExists(VIDEO_SRC)) {
+      if (manifest.video) {
         try {
           activeVideo = await loadVideo(VIDEO_SRC);
           if (cancelled) {
@@ -323,7 +373,11 @@ export function CinematicStage({
         }
       }
 
-      if (!cancelled) setIsReady(false);
+      if (!cancelled) {
+        // Use the source hero image as a functional, reversible camera-zoom fallback.
+        media.heroFallback = heroImageRef.current;
+        setIsReady(Boolean(media.heroFallback?.naturalWidth));
+      }
     };
 
     void loadAssets();
@@ -338,8 +392,9 @@ export function CinematicStage({
       media.frames = null;
       media.video = null;
       media.laptop = null;
+      media.heroFallback = null;
     };
-  }, [enabled]);
+  }, [enabled, heroImageRef]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -406,7 +461,9 @@ export function CinematicStage({
     setShowCanvas(true);
     setShowLaptopImage(!forward && hasLaptopImage);
     gsap.set(canvasLayer, { opacity: forward || hasLaptopImage ? 0 : 1 });
-    gsap.set(laptopLayer, { opacity: !forward && hasLaptopImage ? 1 : 0 });
+    if (laptopLayer) {
+      gsap.set(laptopLayer, { opacity: !forward && hasLaptopImage ? 1 : 0 });
+    }
     if (forward) {
       seekAndPaint(0);
     } else {
