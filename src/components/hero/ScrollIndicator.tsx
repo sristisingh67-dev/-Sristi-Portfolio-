@@ -3,13 +3,20 @@
 import React from "react";
 import { ArrowDown } from "lucide-react";
 
-export const ScrollIndicator = React.forwardRef<HTMLDivElement>(
-  function ScrollIndicator(_, ref) {
+export interface ScrollIndicatorProps {
+  onActivate?: () => void;
+}
+
+export const ScrollIndicator = React.forwardRef<HTMLButtonElement, ScrollIndicatorProps>(
+  function ScrollIndicator({ onActivate }, ref) {
     return (
-      <div
+      <button
+        type="button"
         id="scroll-into-work"
+        aria-label="Scroll into the work"
+        onClick={onActivate}
         ref={ref}
-        className="pointer-events-none absolute bottom-4 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-2 opacity-0 select-none sm:bottom-6"
+        className="pointer-events-auto absolute bottom-4 left-1/2 z-40 flex -translate-x-1/2 cursor-pointer flex-col items-center gap-2 border-0 bg-transparent p-0 opacity-0 select-none sm:bottom-6"
       >
         <span className="font-mono text-[9px] tracking-[0.26em] text-off-white/75 uppercase sm:text-[10px]">
           SCROLL INTO THE WORK
@@ -23,7 +30,7 @@ export const ScrollIndicator = React.forwardRef<HTMLDivElement>(
             aria-hidden="true"
           />
         </div>
-      </div>
+      </button>
     );
   }
 );

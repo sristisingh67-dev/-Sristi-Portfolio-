@@ -50,6 +50,26 @@
     0 4px 12px -5px rgba(0, 0, 0, 0.8);
 }
 
+.cinematic-transition-layer {
+  background: #242326;
+  isolation: isolate;
+  touch-action: none;
+}
+
+.cinematic-transition-layer canvas,
+.cinematic-laptop-image {
+  display: block;
+  backface-visibility: hidden;
+}
+
+.cinematic-laptop-image {
+  background: #242326;
+}
+
+.cinematic-transition-layer [data-laptop-screen-stage] {
+  z-index: 1;
+}
+
 @media (max-height: 680px) and (min-width: 768px) {
   .hero-stage {
     height: auto;
@@ -174,6 +194,10 @@
 
   #scroll-into-work {
     display: none;
+  }
+
+  .cinematic-laptop-image {
+    object-fit: contain;
   }
 }
 

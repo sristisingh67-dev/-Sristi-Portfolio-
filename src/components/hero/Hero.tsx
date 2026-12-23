@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { AnimatePresence, motion } from "framer-motion";
 import { Navbar } from "@/components/navigation/Navbar";
 import { getCoverImageGeometry, mapImageBounds } from "@/lib/image-geometry";
+import { CinematicStage, type DiveDirection } from "@/components/laptop/CinematicStage";
 import { AnimatedRoles } from "./AnimatedRoles";
 import { DeveloperCard } from "./DeveloperCard";
 import { HeroContent } from "./HeroContent";
@@ -26,14 +27,20 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
   const rolesRef = useRef<HTMLDivElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLButtonElement>(null);
   const uiLayerRef = useRef<HTMLDivElement>(null);
+  const diveRequestRef = useRef<((direction: DiveDirection) => void) | null>(null);
 
   const [isNavVisible, setIsNavVisible] = useState(false);
   const [isCardDropped, setIsCardDropped] = useState(false);
   const [isHeroActive, setIsHeroActive] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+
+  const requestDive = useCallback(() => diveRequestRef.current?.("forward"), []);
+  const reportDiveUnavailable = useCallback(() => {
+    setActionNotice("Cinematic dive media is not available yet. Add dive.mp4 or extracted frames; add laptop-only.png for the final stage.");
+  }, []);
 
   useLayoutEffect(() => {
     const stage = heroStageRef.current;
@@ -286,6 +293,7 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
             introRef={introRef}
             ctaRef={ctaRef}
             onActionNotice={setActionNotice}
+            onStartDive={requestDive}
           />
         </div>
 
@@ -297,8 +305,16 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
         />
 
         {/* Bottom-Centre Scroll Indicator */}
-        <ScrollIndicator ref={scrollRef} />
+        <ScrollIndicator ref={scrollRef} onActivate={requestDive} />
       </div>
+
+      <CinematicStage
+        stageRef={heroStageRef}
+        heroImageRef={heroImageRef}
+        requestRef={diveRequestRef}
+        enabled={isPreloaderComplete}
+        onUnavailable={reportDiveUnavailable}
+      />
 
       {/* Non-intrusive notice for unimplemented sections */}
       <AnimatePresence>

@@ -7,19 +7,17 @@ export interface HeroContentProps {
   introRef?: React.Ref<HTMLDivElement>;
   ctaRef?: React.Ref<HTMLDivElement>;
   onActionNotice?: (message: string) => void;
+  onStartDive?: () => void;
 }
 
 export function HeroContent({
   introRef,
   ctaRef,
   onActionNotice,
+  onStartDive,
 }: HeroContentProps) {
   const handlePrimary = () => {
-    const indicator = document.querySelector("#scroll-into-work");
-    if (indicator) {
-      indicator.scrollIntoView({ behavior: "smooth" });
-    }
-    onActionNotice?.("Project showcase & laptop dive will be connected in the next phase.");
+    onStartDive?.();
   };
 
   const handleSecondary = () => {

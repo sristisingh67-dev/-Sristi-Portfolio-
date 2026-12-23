@@ -96,3 +96,46 @@ export function mapImageBounds(
     height: bottomRight.y - topLeft.y,
   };
 }
+
+/** Draw an image/video source using the same stage fit geometry as the hero. */
+export function drawImageCover(
+  context: CanvasRenderingContext2D,
+  source: CanvasImageSource,
+  sourceSize: ImageSize,
+  containerSize: ImageSize,
+  objectPosition: ImagePoint = { x: 0.5, y: 0.5 },
+  fit: "cover" | "contain" = "cover"
+): void {
+  if (
+    sourceSize.width <= 0 ||
+    sourceSize.height <= 0 ||
+    containerSize.width <= 0 ||
+    containerSize.height <= 0
+  ) return;
+
+  if (fit === "cover") {
+    const geometry = getCoverImageGeometry(
+      containerSize,
+      sourceSize,
+      objectPosition
+    );
+    context.drawImage(
+      source,
+      geometry.offsetX,
+      geometry.offsetY,
+      geometry.width,
+      geometry.height
+    );
+    return;
+  }
+
+  const scale = Math.min(
+    containerSize.width / sourceSize.width,
+    containerSize.height / sourceSize.height
+  );
+  const width = sourceSize.width * scale;
+  const height = sourceSize.height * scale;
+  const x = (containerSize.width - width) * objectPosition.x;
+  const y = (containerSize.height - height) * objectPosition.y;
+  context.drawImage(source, x, y, width, height);
+}
