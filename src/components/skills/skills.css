@@ -51,7 +51,7 @@
   border-radius: 5px;
   cursor: pointer;
   color: var(--text-body);
-  font: 700 clamp(12px, .94vw, 14px)/1.4 var(--font-sans);
+  font: 600 clamp(12px, .94vw, 14px)/1.4 var(--font-sans);
   text-transform: uppercase;
   letter-spacing: .04em;
   transition: color 180ms, background-color 180ms;

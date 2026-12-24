@@ -46,7 +46,7 @@ export function Navbar({ visible = true, activeId, projectSlug, children, talkBu
         aria-current={isActive ? "location" : undefined}
         onClick={handleNavClick}
         className={cn(
-          "group relative py-1 font-sans text-[clamp(12px,0.94vw,14px)] font-semibold tracking-[0.045em] uppercase transition-colors duration-300",
+          "group relative py-1 font-sans text-[clamp(12px,0.94vw,14px)] font-medium tracking-[0.055em] uppercase transition-colors duration-300",
           isActive
             ? "text-champagne-gold"
             : "text-off-white/75 hover:text-off-white"
@@ -101,7 +101,7 @@ export function Navbar({ visible = true, activeId, projectSlug, children, talkBu
               href={talk}
               aria-current={activeId === "contact" ? "location" : undefined}
               onClick={handleNavClick}
-              className="hero-talk-button group hidden items-center gap-1 border border-champagne-gold/70 bg-deep-black/35 aria-[current=location]:bg-champagne-gold/15 aria-[current=location]:text-champagne-gold px-3 py-2 font-sans font-bold text-[length:var(--type-control)] tracking-[0.04em] text-off-white uppercase transition-colors duration-300 hover:border-champagne-gold/70 hover:text-champagne-gold min-[1024px]:inline-flex min-[1200px]:gap-1.5 min-[1440px]:px-4"
+              className="hero-talk-button group hidden items-center gap-1 border border-champagne-gold/70 bg-deep-black/35 aria-[current=location]:bg-champagne-gold/15 aria-[current=location]:text-champagne-gold px-3 py-2 font-sans font-medium text-[length:var(--type-control)] tracking-[0.04em] text-off-white uppercase transition-colors duration-300 hover:border-champagne-gold/70 hover:text-champagne-gold min-[1024px]:inline-flex min-[1200px]:gap-1.5 min-[1440px]:px-4"
             >
               <span>Let&apos;s Talk</span>
               <ArrowUpRight

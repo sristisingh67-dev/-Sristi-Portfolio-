@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 import { navigateSection } from "../navigation/sections";
@@ -40,7 +40,7 @@ export function HeroContent({
         <button
           type="button"
           onClick={handlePrimary}
-          className="group inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[3px] bg-champagne-gold px-4 font-sans font-bold text-[length:var(--type-control)] tracking-[0.04em] text-deep-black uppercase transition-colors duration-300 hover:bg-warm-gold"
+          className="group inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[3px] bg-champagne-gold px-4 font-sans font-semibold text-[length:var(--type-control)] tracking-[0.04em] text-deep-black uppercase transition-colors duration-300 hover:bg-warm-gold"
         >
           <span>View My Work</span>
           <ArrowUpRight
@@ -51,7 +51,7 @@ export function HeroContent({
 
         <a
           href="#contact" onClick={navigateSection}
-          className="inline-flex h-10 cursor-pointer items-center rounded-[3px] border border-champagne-gold/70 bg-deep-black/75 px-4 font-sans font-bold text-[length:var(--type-control)] tracking-[0.04em] text-off-white uppercase transition-colors duration-300 hover:bg-charcoal hover:text-warm-gold"
+          className="inline-flex h-10 cursor-pointer items-center rounded-[3px] border border-champagne-gold/70 bg-deep-black/75 px-4 font-sans font-semibold text-[length:var(--type-control)] tracking-[0.04em] text-off-white uppercase transition-colors duration-300 hover:bg-charcoal hover:text-warm-gold"
         >
           Get In Touch
         </a>

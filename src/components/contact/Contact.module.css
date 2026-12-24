@@ -1,4 +1,4 @@
-﻿.contact {
+.contact {
   --gold: var(--color-champagne-gold);
   display: grid;
   grid-template-rows: auto 1fr auto;
@@ -64,7 +64,7 @@
 .contact footer button { min-height: 44px; }
 .contact footer button:hover { color: var(--gold); }
 .copy button {
-  font: 700 var(--type-control)/1.4 var(--font-sans);
+  font: 600 var(--type-control)/1.4 var(--font-sans);
   letter-spacing: .045em;
   margin-top: 3.5svh;
   background: var(--gold);

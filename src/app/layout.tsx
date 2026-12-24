@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
-import { Caveat, IBM_Plex_Mono, Manrope, Space_Grotesk } from "next/font/google";
+import { Caveat, IBM_Plex_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "@/styles/globals.css";
 
-// Variable faces cover the display and body weights with one Latin file each.
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
+// Variable faces cover the display and body weights with one file each.
+const clashDisplay = localFont({
+  src: "./fonts/ClashDisplay-Variable.woff2",
+  weight: "500 700",
+  variable: "--font-clash-display",
   display: "swap",
 });
 
-const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-manrope",
+const generalSans = localFont({
+  src: "./fonts/GeneralSans-Variable.woff2",
+  weight: "400 600",
+  variable: "--font-general-sans",
   display: "swap",
 });
 
@@ -42,7 +45,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${manrope.variable} ${plexMono.variable} ${caveat.variable}`}
+      className={`${clashDisplay.variable} ${generalSans.variable} ${plexMono.variable} ${caveat.variable}`}
     >
       <body className="min-h-screen bg-deep-black text-off-white antialiased">
         {children}

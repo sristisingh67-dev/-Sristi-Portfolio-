@@ -453,7 +453,7 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
         {/* Centred Heading & Supporting Text */}
         <div ref={headingRef} className="mb-5 text-center opacity-0 md:mb-7">
           {isComplete ? (
-            <h1 className="font-display text-lg font-medium tracking-[0.09em] text-warm-gold uppercase sm:text-xl md:text-2xl">
+            <h1 className="font-display text-lg font-medium tracking-[0.055em] text-warm-gold uppercase sm:text-xl md:text-2xl">
               EXPERIENCE READY
             </h1>
           ) : (
@@ -523,7 +523,7 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
                   </div>
 
                   <div className="max-w-md">
-                    <h2 className="font-display text-[clamp(20px,1.8vw,28px)] leading-[1.15] font-semibold tracking-[-0.035em] text-off-white">
+                    <h2 className="font-display text-[clamp(20px,1.8vw,28px)] leading-[1.15] font-medium tracking-[-0.015em] text-off-white">
                       {category.title}
                     </h2>
                     <p className="mt-1.5 text-[clamp(13px,1.06vw,16px)] leading-[1.5] text-metallic-grey">
@@ -553,7 +553,7 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
                       className="h-3.5 w-3.5 text-metallic-grey stroke-[1.6]"
                       aria-hidden="true"
                     />
-                    <span className="font-display text-xs font-medium tracking-wide text-off-white/80">
+                    <span className="font-sans text-xs font-normal tracking-wide text-off-white/80">
                       {category.title}
                     </span>
                   </div>
@@ -572,7 +572,7 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
                     {category.index}
                   </span>
 
-                  <span className="vertical-panel-label font-display text-xs font-medium tracking-[0.09em] text-off-white/75 uppercase">
+                  <span className="vertical-panel-label font-sans text-xs font-normal tracking-[0.09em] text-off-white/75 uppercase">
                     {category.title}
                   </span>
 
@@ -605,7 +605,7 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
               />
               <span>INITIALISING EXPERIENCE</span>
             </div>
-            <p className="font-mono text-xs text-off-white/85 sm:text-sm">
+            <p className="font-sans font-normal text-xs text-off-white/85 sm:text-sm">
               {statusMessage}
             </p>
           </div>
