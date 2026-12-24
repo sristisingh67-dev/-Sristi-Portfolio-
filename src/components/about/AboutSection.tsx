@@ -7,15 +7,19 @@ import "./about.css";
 const disciplines = [
   {
     title: "Engineering",
-    text: "My studies connect electrical systems with computing. At NHPC, I saw how those connections work across an enterprise network.",
+    text: "Understanding hardware, software, circuits and real-world systems.",
   },
   {
     title: "Development",
-    text: "I build interactive websites and explore how artificial intelligence can help me make sense of data.",
+    text: "Building functional, responsive and interactive digital experiences.",
   },
   {
     title: "Creativity",
-    text: "I use typography, motion and space to guide the eye and give each interface its own character.",
+    text: "Exploring visual design, typography, motion and storytelling.",
+  },
+  {
+    title: "Leadership",
+    text: "Collaborating through technical societies, event organisation and knowledge sharing.",
   },
 ];
 
@@ -48,20 +52,19 @@ function AboutIntroduction() {
       <div>
         <p>
           I&apos;m Sristi Singh, an Electrical and Computer Engineering student at
-          Thapar Institute of Engineering &amp; Technology, driven by curiosity
-          and a passion for creating meaningful digital experiences.
+          Thapar Institute of Engineering &amp; Technology, with a growing interest
+          in software development, artificial intelligence and digital design.
         </p>
         <p>
-          I enjoy bringing technology and creativity together through web
-          development, artificial intelligence and digital design. My internship
-          at NHPC introduced me to enterprise networking, while my involvement
-          in college technical societies has strengthened my collaboration,
-          leadership and problem-solving skills.
+          My internship at NHPC introduced me to enterprise networking and
+          real-world IT infrastructure, while my involvement in technical societies
+          has allowed me to explore web development, event organisation, design
+          and collaborative problem-solving.
         </p>
         <p>
-          I&apos;m constantly exploring new technologies, challenging myself and
-          turning ideas into reality. For me, building something is not just
-          about making it work — it&apos;s about making it matter.
+          I enjoy understanding how things work, experimenting with new
+          technologies and transforming ideas into functional, thoughtfully
+          designed experiences.
         </p>
       </div>
     </div>
@@ -79,6 +82,19 @@ function DisciplineStrip() {
             key={title}
             aria-pressed={active === index}
             aria-controls="about-description"
+            onKeyDown={(event) => {
+              const buttons = event.currentTarget.parentElement?.querySelectorAll("button");
+              if (!buttons || event.altKey || event.ctrlKey || event.metaKey) return;
+              const next = {
+                ArrowRight: (index + 1) % buttons.length,
+                ArrowLeft: (index + buttons.length - 1) % buttons.length,
+                Home: 0,
+                End: buttons.length - 1,
+              }[event.key];
+              if (next === undefined) return;
+              event.preventDefault();
+              buttons[next].focus();
+            }}
             onPointerEnter={(event) => {
               if (event.pointerType === "mouse") setActive(index);
             }}
@@ -151,7 +167,7 @@ export function AboutSection() {
               <span>I DESIGN.</span>{" "}
               <span>I BUILD.</span>
             </p>
-            <p className="about-tagline">Driven by curiosity. Inspired by possibilities.</p>
+            <p className="about-tagline">CURIOUS BY NATURE. CREATIVE BY CHOICE.</p>
           </div>
           <AboutPortrait />
           <AboutIntroduction />

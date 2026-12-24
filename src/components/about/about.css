@@ -1,7 +1,7 @@
 .about-section {
   --line: 1px solid var(--border-subtle);
   --gold: var(--color-champagne-gold);
-  --gutter: clamp(10px, 1.75svh, 26px);
+  --gutter: clamp(12px, 2.2svh, 28px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   box-sizing: border-box;
@@ -79,7 +79,7 @@
   letter-spacing: -.052em;
   pointer-events: none;
   user-select: none;
-  mask-image: linear-gradient(90deg, transparent 5%, black 28% 60%, transparent 88%);
+  mask-image: linear-gradient(90deg, transparent 22%, black 39% 58%, transparent 74%);
 }
 
 .about-backdrop span { display: block; }
@@ -90,6 +90,8 @@
 .about-lead { container-type: inline-size; }
 
 .about-statement {
+  display: grid;
+  row-gap: clamp(3px, .65svh, 8px);
   font: 700 clamp(38px, 5.6vw, 88px)/.97 var(--font-display);
   font-size: clamp(38px, 20cqw, 88px);
   letter-spacing: -.035em;
@@ -133,6 +135,16 @@
   max-width: 360px;
   max-height: 52svh;
   aspect-ratio: 3 / 4;
+  box-shadow: 0 5px 14px #0003, 10px 22px 44px -18px #0009;
+}
+
+/* Keep the light behind the photograph, outside its image layer. */
+.about-frame::before {
+  content: "";
+  position: absolute;
+  inset: -18% -27%;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side at 43% 44%, #f0ede816, #c5a46d09 72%, transparent);
 }
 
 .about-frame::after {
@@ -141,6 +153,7 @@
   inset: -6px;
   pointer-events: none;
   border: 1px solid var(--gold);
+  opacity: .72;
   mask: conic-gradient(at 18px 18px, transparent 75%, black 0)
     0 0 / calc(100% - 18px) calc(100% - 18px);
 }
@@ -181,13 +194,13 @@
   text-wrap: pretty;
 }
 
-.about-intro p + p { margin-top: .75em; }
+.about-intro p + p { margin-top: .9em; }
 
 .about-disciplines {
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(24px, 5vw, 76px);
+  gap: clamp(24px, 4vw, 68px);
   border-top: var(--line);
   padding-block: var(--gutter) 6px;
 }
@@ -202,10 +215,22 @@
 .about-options button {
   position: relative;
   cursor: pointer;
+  min-height: 44px;
+  touch-action: manipulation;
   padding-block: 12px;
   text-transform: inherit;
   color: var(--text-secondary);
-  transition: color 250ms;
+  transition: color 180ms ease-out;
+}
+
+.about-options button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .about-options button:hover { color: var(--text-primary); }
+  .about-options button:hover::after { transform: scaleX(.35); }
 }
 
 .about-options button::after {
@@ -231,13 +256,15 @@
 
 #about-description p {
   grid-area: 1 / 1;
-  transition: opacity 220ms, translate 220ms;
+  align-self: center;
+  transition: opacity 200ms ease-out 90ms, translate 240ms var(--ease-cinematic) 90ms;
 }
 
 #about-description [aria-hidden="true"] {
   visibility: hidden;
   opacity: 0;
   translate: 0 4px;
+  transition: opacity 100ms ease-in, visibility 0s 100ms, translate 0s 100ms;
 }
 
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -249,20 +276,22 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .about-section[data-revealed] .about-backdrop { animation: about-fade 1.2s both; }
-  .about-section[data-revealed] .about-mask { animation: about-wipe 950ms var(--ease-cinematic) both; }
-  .about-section[data-revealed] :is(.about-statement span, .about-tagline, .about-intro > *, .about-portrait figcaption) {
-    animation: about-rise 650ms var(--ease-cinematic) var(--delay, 80ms) backwards;
+  .about-section[data-revealed] .about-mask { animation: about-wipe 820ms var(--ease-cinematic) backwards; }
+  .about-section[data-revealed] :is(.about-statement span, .about-tagline, .about-intro > *, .about-portrait figcaption, .about-disciplines) {
+    animation: about-rise 560ms var(--ease-cinematic) var(--delay, 40ms) backwards;
   }
-  .about-statement span:nth-child(2) { --delay: 160ms; }
-  .about-statement span:nth-child(3) { --delay: 240ms; }
-  .about-tagline, .about-label { --delay: 330ms; }
-  .about-intro h3 { --delay: 410ms; }
-  .about-intro > div { --delay: 500ms; }
-  .about-portrait figcaption { --delay: 620ms; }
+  .about-statement span:nth-child(2), .about-label { --delay: 110ms; }
+  .about-statement span:nth-child(3), .about-intro h3 { --delay: 180ms; }
+  .about-tagline, .about-intro > div { --delay: 240ms; }
+  .about-disciplines, .about-portrait figcaption { --delay: 320ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-options button, .about-options button::after, #about-description p { transition: none; }
 }
 
 @keyframes about-fade { from { opacity: 0; } }
-@keyframes about-rise { from { opacity: .2; translate: 0 15px; } to { opacity: 1; translate: 0; } }
+@keyframes about-rise { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0; } }
 @keyframes about-wipe { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
 
 @media (max-height: 700px) and (min-width: 901px) {
@@ -273,6 +302,11 @@
   #about-description { font-size: 12px; line-height: 1.35; }
 }
 
+@media (min-width: 901px) and (max-width: 1180px) {
+  .about-options button { text-align: left; }
+  .about-options button span { display: block; }
+}
+
 @media (max-width: 1000px) {
   .about-section { padding-inline: 5vw; }
   .about-options { letter-spacing: 0; }
@@ -280,6 +314,7 @@
 
 @media (max-width: 900px) {
   .about-inner { max-width: 660px; }
+  .about-frame::before { inset-inline: -10%; }
   .about-composition { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 24px; }
   .about-backdrop { grid-row: 1; grid-column: 1 / -1; }
   .about-intro { grid-column: 1 / -1; }
@@ -295,6 +330,12 @@
   .about-backdrop span:first-child { padding-right: 4%; }
   .about-statement { font-size: clamp(44px, 20cqw, 86px); }
   .about-tagline { max-width: none; }
-  .about-options { font-size: clamp(9px, 2.5vw, 12px); }
-  .about-options button span { display: block; text-align: left; }
+  .about-options {
+    font-size: clamp(9px, 2.5vw, 12px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: start;
+    column-gap: 16px;
+  }
+  .about-frame::before { inset-inline: -5%; }
 }
