@@ -1,6 +1,7 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { RotateCcw } from "lucide-react";
 import { Preloader } from "@/components/preloader/Preloader";
 import { Hero } from "@/components/hero/Hero";
@@ -19,6 +20,37 @@ const HERO_ESSENTIAL_IMAGES = [
 export default function Portfolio({ initialWork }: { initialWork?: number }) {
   const [preloaderRunId, setPreloaderRunId] = useState(0);
   const [isPreloaderDone, setIsPreloaderDone] = useState(initialWork !== undefined);
+
+  useLayoutEffect(() => {
+    if (isPreloaderDone) {
+      // The shutters and scroll lock are gone. Measure before the stage reads the viewport.
+      ScrollTrigger.refresh();
+      return;
+    }
+
+    const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    if (preloaderRunId !== 0 || initialWork !== undefined || location.pathname !== "/" ||
+        location.hash || entry?.type === "back_forward") return;
+
+    // A reload can restore the last scroll offset underneath the fixed preloader.
+    // Limit manual restoration to this entry while the intro owns scrolling.
+    const previous = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    let navigated = false;
+    const preserveHistory = () => { navigated = true; };
+    window.addEventListener("popstate", preserveHistory);
+    const revealHome = () => {
+      if (!navigated && !location.hash && location.pathname === "/" && window.scrollY !== 0) {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+    };
+    revealHome();
+    return () => {
+      window.removeEventListener("popstate", preserveHistory);
+      history.scrollRestoration = previous;
+      revealHome();
+    };
+  }, [initialWork, isPreloaderDone, preloaderRunId]);
 
   const handleReplay = () => {
     setIsPreloaderDone(false);

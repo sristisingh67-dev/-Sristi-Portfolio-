@@ -18,7 +18,7 @@ export const ScrollIndicator = React.forwardRef<HTMLButtonElement, ScrollIndicat
         ref={ref}
         className="pointer-events-auto absolute bottom-4 left-1/2 z-40 flex -translate-x-1/2 cursor-pointer flex-col items-center gap-2 border-0 bg-transparent p-0 opacity-0 select-none sm:bottom-6"
       >
-        <span className="font-mono text-[9px] tracking-[0.26em] text-off-white/75 uppercase sm:text-[10px]">
+        <span className="font-mono text-[length:var(--type-label)] tracking-[0.12em] text-off-white/80 uppercase">
           SCROLL INTO THE WORK
         </span>
         <div className="flex flex-col items-center">

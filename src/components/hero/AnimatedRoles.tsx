@@ -62,7 +62,7 @@ export const AnimatedRoles = React.forwardRef<HTMLDivElement, AnimatedRolesProps
         hidden={!active}
       >
         <div className="inline-flex origin-left -rotate-[8deg] items-center gap-1.5">
-          <span className="font-[family-name:var(--font-hand)] text-[clamp(1.15rem,2.2vw,2rem)] leading-none tracking-wide whitespace-nowrap text-off-white drop-shadow-[0_2px_10px_rgba(8,8,9,0.75)]">
+          <span className="font-hand font-semibold text-[clamp(1.35rem,2.35vw,2.25rem)] leading-[1.1] whitespace-nowrap text-off-white drop-shadow-[0_2px_5px_rgba(12,12,13,0.6)]">
             {displayedText}
           </span>
           {!prefersReducedMotion && (

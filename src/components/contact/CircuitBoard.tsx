@@ -66,10 +66,10 @@ export function CircuitBoard({status, flow}: {status: string; flow: boolean}) {
         <use key={x+"-"+y} href={"#"+id+"-pad"} x={x} y={y}/>
       )}
       <rect x="332" y="20" width="260" height="41" rx="5" fill="#09090a" stroke="#494743"/>
-      <circle cx="348" cy="41" r="4" fill="#c5a46d"/>
-      <g fill="#e0dcd3" fontFamily="monospace" fontSize="17" textAnchor="middle">
+      <circle cx="348" cy="41" r="4" fill="var(--color-champagne-gold)"/>
+      <g fill="var(--text-primary)" fontFamily="var(--font-mono)" fontWeight="500" fontSize="17" textAnchor="middle">
         <text x="79" y="48" fontFamily="var(--font-display)" fontWeight="700" fontSize="30">SS.</text>
-        <text x="470" y="47" fill="#e5c799">{status}</text>
+        <text x="470" y="47" fill="var(--color-warm-gold)">{status}</text>
         <text x="87" y="109">5V DC</text><text x="38" y="156">+</text><text x="38" y="211">−</text>
         <text x="305" y="162">R1 · 220Ω</text><text x="305" y="222">SW1</text>
         <text x="573" y="186">LED</text><text x="451" y="160">A +</text><text x="451" y="211">K −</text>

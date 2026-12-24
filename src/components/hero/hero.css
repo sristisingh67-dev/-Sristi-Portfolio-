@@ -6,9 +6,9 @@
   width: max-content;
   background-image: linear-gradient(
     180deg,
-    rgba(232, 230, 225, 0.34) 0%,
-    rgba(232, 230, 225, 0.14) 55%,
-    rgba(232, 230, 225, 0.03) 100%
+    rgba(240, 237, 232, 0.34) 0%,
+    rgba(240, 237, 232, 0.14) 55%,
+    rgba(240, 237, 232, 0.03) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -63,7 +63,7 @@
 }
 
 .cinematic-transition-layer {
-  background: #242326;
+  background: var(--bg-surface);
   isolation: isolate;
   touch-action: none;
 }
@@ -75,7 +75,7 @@
 }
 
 .cinematic-laptop-image {
-  background: #242326;
+  background: var(--bg-surface);
 }
 
 .cinematic-transition-layer [data-laptop-screen-stage] {
@@ -142,7 +142,7 @@
     bottom: calc(3.25rem + env(safe-area-inset-bottom));
     left: clamp(1.25rem, 6vw, 2rem);
     border-radius: 0.25rem;
-    background: linear-gradient(90deg, rgba(8, 8, 9, 0.72), rgba(8, 8, 9, 0.4));
+    background: linear-gradient(90deg, rgba(12, 12, 13, 0.72), rgba(12, 12, 13, 0.4));
     padding: 0.75rem;
   }
 
@@ -155,7 +155,7 @@
   }
 
   .hero-intro-position p {
-    font-size: 0.75rem;
+    font-size: clamp(13px, 3.6vw, 15px);
   }
 
   .hero-intro-position [data-hero-ctas] {
@@ -163,10 +163,10 @@
     margin-top: 0.75rem;
   }
 
-  .hero-intro-position button {
+  .hero-intro-position [data-hero-ctas] :is(button, a) {
     height: 2.5rem;
     padding-inline: 0.75rem;
-    font-size: 0.625rem;
+    font-size: clamp(11px, 3vw, 13px);
   }
 
   #scroll-into-work {
@@ -213,7 +213,7 @@
   background-image: linear-gradient(
     105deg,
     transparent 35%,
-    rgba(232, 230, 225, 0.24) 48%,
+    rgba(240, 237, 232, 0.24) 48%,
     rgba(197, 164, 109, 0.16) 52%,
     transparent 65%
   );

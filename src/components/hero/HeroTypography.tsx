@@ -108,14 +108,14 @@ export const HeroTypography = React.forwardRef<HTMLDivElement>(
         <span
           ref={leftWordRef}
           data-word="SRISTI"
-          className="hero-ghost-wordmark hero-ghost-wordmark-left absolute top-[clamp(4.5rem,7.5vh,5.25rem)] font-[family-name:var(--font-tight)] text-right text-[length:var(--hero-name-size,8vw)] leading-[0.88] font-bold tracking-[-0.055em] whitespace-nowrap uppercase"
+          className="hero-ghost-wordmark hero-ghost-wordmark-left absolute top-[clamp(4.5rem,7.5vh,5.25rem)] font-display text-right text-[length:var(--hero-name-size,8vw)] leading-[0.88] font-bold tracking-[-0.05em] whitespace-nowrap uppercase"
         >
           SRISTI
         </span>
         <span
           ref={rightWordRef}
           data-word="SINGH"
-          className="hero-ghost-wordmark hero-ghost-wordmark-right absolute top-[clamp(4.5rem,7.5vh,5.25rem)] font-[family-name:var(--font-tight)] text-left text-[length:var(--hero-name-size,8vw)] leading-[0.88] font-bold tracking-[-0.055em] whitespace-nowrap uppercase"
+          className="hero-ghost-wordmark hero-ghost-wordmark-right absolute top-[clamp(4.5rem,7.5vh,5.25rem)] font-display text-left text-[length:var(--hero-name-size,8vw)] leading-[0.88] font-bold tracking-[-0.05em] whitespace-nowrap uppercase"
         >
           SINGH
         </span>

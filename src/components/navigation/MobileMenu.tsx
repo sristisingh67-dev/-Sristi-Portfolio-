@@ -53,12 +53,12 @@ export function MobileMenu({
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   className={cn(
-                    "flex items-center justify-between border-b border-white/[0.08] py-3.5 font-[family-name:var(--font-display)] text-2xl font-medium tracking-tight transition-colors",
+                    "flex items-center justify-between border-b border-white/[0.08] py-3.5 font-sans text-2xl font-semibold tracking-tight transition-colors",
                     isActive ? "text-champagne-gold" : "text-off-white"
                   )}
                 >
                   <span>{item.label}</span>
-                  <span className="font-mono text-[11px] tracking-[0.2em] text-metallic-grey">
+                  <span className="font-mono text-[11px] tracking-[0.08em] text-metallic-grey">
                     0{index + 1}
                   </span>
                 </motion.a>
@@ -71,7 +71,7 @@ export function MobileMenu({
               href={talk}
               onClick={onSelect}
               aria-current={activeId === "contact" ? "location" : undefined}
-              className="inline-flex aria-[current=location]:bg-champagne-gold/20 items-center gap-2 border border-champagne-gold/45 bg-charcoal/50 px-4 py-2.5 font-mono text-xs tracking-[0.14em] text-warm-gold uppercase"
+              className="inline-flex aria-[current=location]:bg-champagne-gold/20 items-center gap-2 border border-champagne-gold/45 bg-charcoal/50 px-4 py-2.5 font-sans font-bold text-[13px] tracking-[0.04em] text-warm-gold uppercase"
             >
               <span>Let&apos;s Talk</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -80,7 +80,7 @@ export function MobileMenu({
             <button
               type="button"
               onClick={onClose}
-              className="font-mono text-[11px] tracking-[0.2em] text-metallic-grey uppercase"
+              className="font-sans text-[13px] font-semibold tracking-[0.04em] text-metallic-grey uppercase"
             >
               Close
             </button>

@@ -1,7 +1,7 @@
 .study {
   --gold: var(--color-champagne-gold);
-  --rule: 1px solid rgb(232 230 225 / 16%);
-  --label: 500 clamp(11px, .85vw, 14px)/1.4 var(--font-mono);
+  --rule: 1px solid var(--border-subtle);
+  --label: 500 var(--type-label)/1.4 var(--font-mono);
   width: min(90%, 160svh, 1700px);
   min-height: calc(100svh - 73px);
   margin-inline: auto;
@@ -15,20 +15,20 @@
   align-items: center;
   justify-content: space-between;
 }
-.study footer, .study h2, .study header p {
+.study h2, .study header p {
   font: var(--label);
-  letter-spacing: .1em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }
 .study a { min-height: 44px; gap: .7em; transition: color .18s; }
 .study a:hover, .study a:focus-visible, .study a svg, .study h2, .study header p { color: var(--gold); }
 .study header { padding-top: clamp(18px, 3svh, 40px); }
 .study h1 {
-  font: 700 clamp(50px, min(7vw, 10.5svh), 118px)/1 var(--font-display);
-  letter-spacing: -.068em;
-  color: white;
+  font: 700 clamp(48px, min(5.35vw, 9.2svh), 72px)/1.03 var(--font-display);
+  letter-spacing: -.05em;
+  color: var(--text-primary);
 }
-.study header p { margin-top: 1.2svh; letter-spacing: .14em; }
+.study header p { margin-top: 1.2svh; letter-spacing: var(--label-spacing); }
 .presentation {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
@@ -43,27 +43,30 @@
   background: var(--bg-surface);
   outline: var(--rule);
   border-radius: 5px;
-  box-shadow: 0 14px 36px #0005;
+  box-shadow: 0 10px 24px #0003;
 }
 .details {
   display: grid;
   gap: clamp(14px, 1.9svh, 28px);
-  font-size: clamp(15px, min(1.15vw, 2svh), 20px);
-  line-height: 1.45;
-  color: #c8c6c4;
+  font-size: clamp(15px, min(1.12vw, 2svh), 17px);
+  line-height: 1.5;
+  color: var(--text-body);
 }
-.overview { color: var(--color-off-white); font-size: 1.08em; letter-spacing: -.01em; }
-.study h2 { margin-bottom: .5em; letter-spacing: .15em; }
+.overview { color: var(--color-off-white); font-size: min(1.06em, 17px); letter-spacing: -.01em; }
+.study h2 { margin-bottom: .5em; letter-spacing: var(--label-spacing); }
 .features li { display: flex; gap: .7em; }
 .features li::before { content: "—"; color: var(--gold); }
 .stack { display: flex; flex-wrap: wrap; gap: 6px; }
 .stack li {
-  background: #1d1d20;
+  background: var(--bg-surface);
   border-radius: 3px;
-  padding: .32em .65em;
-  font: 400 clamp(12px, .9vw, 15px)/1.35 var(--font-mono);
+  padding: .35em .72em;
+  font: 500 clamp(12px, .88vw, 14px)/1.35 var(--font-mono);
 }
 .study footer {
+  font: 600 var(--type-control)/1.4 var(--font-sans);
+  letter-spacing: .035em;
+  text-transform: uppercase;
   border-top: var(--rule);
   min-height: clamp(64px, 9svh, 100px);
 }
@@ -88,7 +91,7 @@
   .study h1 { font-size: clamp(40px, 9vw, 72px); }
   .study footer { display: block; padding-block: 10px; }
   .study footer > div { gap: 8px; flex-wrap: wrap; }
-  .study footer a { letter-spacing: .04em; gap: .35em; }
+  .study footer a { font-size: 12px; letter-spacing: .02em; gap: .35em; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .presentation { animation: reveal .32s ease-out; }

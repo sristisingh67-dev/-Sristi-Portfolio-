@@ -19,20 +19,20 @@
   align-items: center;
   gap: 14px;
   color: var(--color-champagne-gold);
-  font: 500 clamp(10px, .8vw, 12px)/1.5 var(--font-mono);
-  letter-spacing: .16em;
+  font: 500 var(--type-label)/1.5 var(--font-mono);
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }
 
 .toolkit h2 {
   margin: 6px 0 8px;
-  font: 600 clamp(36px, min(5.7vw, 7.8svh), 90px)/1.05 var(--font-tight);
-  letter-spacing: -.055em;
+  font: 600 clamp(36px, min(5.7vw, 7.8svh), 88px)/1.05 var(--font-display);
+  letter-spacing: -.05em;
 }
 
 .toolkit h2 span { color: var(--color-champagne-gold); }
 
-.toolkit h2 + p { color: #cdcbc8; line-height: 1.6; }
+.toolkit h2 + p { color: var(--text-body); font-size: var(--type-body); line-height: 1.5; }
 
 .toolkit-selector {
   display: inline-grid;
@@ -50,10 +50,10 @@
   min-height: 38px;
   border-radius: 5px;
   cursor: pointer;
-  color: #c9c7c3;
-  font: 500 clamp(10px, .82vw, 13px)/1.4 var(--font-mono);
+  color: var(--text-body);
+  font: 700 clamp(12px, .94vw, 14px)/1.4 var(--font-sans);
   text-transform: uppercase;
-  letter-spacing: .085em;
+  letter-spacing: .04em;
   transition: color 180ms, background-color 180ms;
 }
 
@@ -68,11 +68,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 2px clamp(12px, 1.6vw, 26px);
-  border-block: 1px solid #ffffff22;
+  border-block: 1px solid var(--border-subtle);
 }
 .toolkit-filters button {
-  color: #c4c1bd;
-  font: 500 clamp(12px, .95vw, 15px)/1.35 var(--font-sans);
+  color: var(--text-body);
+  font: 600 var(--type-control)/1.35 var(--font-sans);
   cursor: pointer;
   min-height: 36px;
 }
@@ -101,7 +101,7 @@
   box-shadow:
     inset 0 2px 2px #868588, inset 0 0 0 5px #39393c,
     inset 0 0 0 7px #1d1d20, 0 3px #363639,
-    0 7px #18181b, 0 10px 0 #101012, 0 28px 32px -13px #000a;
+    0 7px #18181b, 0 10px 0 #101012, 0 22px 30px -14px #0008;
   transform: perspective(1500px) rotateX(10deg);
   transform-style: preserve-3d;
 }
@@ -116,17 +116,17 @@
 .toolkit-key {
   --face: #333336;
   --wall: #19191b;
-  --ink: #e6e4df;
+  --ink: var(--text-primary);
   position: relative;
   aspect-ratio: 1.14;
   min-width: 0;
   isolation: isolate;
   cursor: pointer;
-  font: 600 clamp(9px, 2.05cqw, 18px)/1 var(--font-display);
+  font: 500 clamp(9px, 2.1cqw, 18px)/1 var(--font-mono);
   letter-spacing: -.025em;
   border-radius: 12%;
   box-shadow: 0 2px 3px #000c;
-  background: #0d0d0f;
+  background: var(--bg-primary);
 }
 
 .toolkit-key:is([data-group="frontend"], [data-group="hardware"]) {
@@ -223,14 +223,14 @@
   aspect-ratio: 7.2;
   border-radius: 1.3cqw;
   margin-top: .6cqw;
-  font: 600 clamp(9px, 1.55cqw, 14px)/1 var(--font-mono);
-  letter-spacing: .18em;
+  font: 500 clamp(9px, 1.55cqw, 14px)/1 var(--font-mono);
+  letter-spacing: .105em;
 }
 
 .toolkit-space > span { inset-inline: 1%; }
 
 .toolkit-panel {
-  border-top: 1px solid #ffffff38;
+  border-top: 1px solid var(--border-subtle);
   padding-top: 14px;
   min-height: clamp(375px, 30vw, 440px);
 }
@@ -249,39 +249,39 @@
 }
 
 .toolkit-panel .toolkit-label span {
-  color: #c6c4c0;
+  color: var(--text-body);
   white-space: nowrap;
 }
 
 .toolkit-panel h3 {
   margin: 12px 0 8px;
-  font: 500 clamp(28px, 2.55vw, 42px)/1.1 var(--font-display);
+  font: 600 clamp(26px, 2.22vw, 36px)/1.1 var(--font-display);
   letter-spacing: -.05em;
 }
 
 .toolkit-panel h3 + p {
-  color: #cdcbc8;
-  font-size: clamp(15px, 1.1vw, 18px);
+  color: var(--text-body);
+  font-size: var(--type-body);
   line-height: 1.45;
 }
 
 .toolkit-panel dl {
-  color: #dddcd9;
+  color: var(--text-body);
   font: 400 clamp(14px, 1vw, 17px)/1.45 var(--font-sans);
 }
 .toolkit-panel dt {
   margin: 13px 0 3px;
   text-transform: uppercase;
-  letter-spacing: .12em;
+  letter-spacing: var(--label-spacing);
   color: var(--color-champagne-gold);
-  font: 500 11px/1.5 var(--font-mono);
+  font: 500 var(--type-label)/1.45 var(--font-mono);
 }
 .toolkit-related, .toolkit-hint {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 14px;
-  font: 400 12px/1.6 var(--font-mono);
+  font: 500 var(--type-control)/1.45 var(--font-sans);
 }
 .toolkit-related { margin-top: 16px; }
 .toolkit-related a, .toolkit-hint button { color: var(--color-warm-gold); cursor: pointer; }
@@ -289,7 +289,7 @@
 .toolkit-hint {
   margin-top: 22px;
   justify-content: space-between;
-  color: #bdbbb8;
+  color: var(--text-secondary);
   min-height: 28px;
 }
 .toolkit-hint button { min-height: 28px; }

@@ -1,11 +1,12 @@
 export const DESIGN_TOKENS = {
   colors: {
-    deepBlack: "#080809",
-    charcoal: "#242326",
-    metallicGrey: "#777579",
+    deepBlack: "#0C0C0D",
+    charcoal: "#19191B",
+    metallicGrey: "#A6A3A0",
+    subtleBorder: "#363432",
     champagneGold: "#C5A46D",
     warmGold: "#E5C799",
-    offWhite: "#E8E6E1",
+    offWhite: "#F0EDE8",
   },
   motion: {
     easeCinematic: [0.22, 1, 0.36, 1] as const,

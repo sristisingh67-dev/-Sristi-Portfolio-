@@ -4,9 +4,9 @@
   grid-template-rows: auto 1fr auto;
   min-height: 100svh;
   padding: calc(72px + 2svh) max(5vw, (100vw - 1440px) / 2) 0;
-  background: radial-gradient(ellipse at 72% 39%, #1a1918, transparent 55%), var(--bg-primary);
-  font: 500 clamp(10px, .84vw, 13px)/1.5 var(--font-mono);
-  letter-spacing: .12em;
+  background: var(--bg-primary);
+  font: 500 var(--type-label)/1.5 var(--font-mono);
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }
 .contact header, .contact footer, .contact footer a, .copy button {
@@ -38,25 +38,25 @@
 }
 .copy > span {
   color: var(--gold);
-  letter-spacing: .22em;
+  letter-spacing: .13em;
 }
 .copy h2 {
-  font: 700 min(5.78vw, 10svh, 92px)/.97 var(--font-display);
-  color: white;
-  letter-spacing: -.065em;
+  font: 700 clamp(40px, min(5.7vw, 10svh), 88px)/.99 var(--font-display);
+  color: var(--text-primary);
+  letter-spacing: -.053em;
   margin: 2.5svh 0;
 }
 .copy h2 span { color: var(--gold); }
 .copy p, .tools p {
-  font: 400 clamp(15px, 1.15vw, 19px)/1.5 var(--font-sans);
-  color: #aca9aa;
+  font: 400 var(--type-body)/1.55 var(--font-sans);
+  color: var(--text-secondary);
   text-transform: none;
   letter-spacing: normal;
   max-width: 42ch;
 }
 .copy p:first-of-type {
-  color: #d4d1ce;
-  font: 500 clamp(20px, 1.85vw, 32px)/1.25 var(--font-display);
+  color: var(--text-body);
+  font: 500 clamp(20px, 1.75vw, 28px)/1.3 var(--font-sans);
   letter-spacing: -.035em;
   margin-bottom: 1.5svh;
 }
@@ -64,6 +64,8 @@
 .contact footer button { min-height: 44px; }
 .contact footer button:hover { color: var(--gold); }
 .copy button {
+  font: 700 var(--type-control)/1.4 var(--font-sans);
+  letter-spacing: .045em;
   margin-top: 3.5svh;
   background: var(--gold);
   color: var(--bg-primary);
@@ -74,7 +76,7 @@
   gap: 2em;
 }
 .copy button:hover, .copy .active { background: var(--color-warm-gold); }
-.copy .active { box-shadow: 0 0 22px #d7af6838; }
+.copy .active { box-shadow: 0 0 16px #d7af682b; }
 .lab {
   width: min(100%, max(430px, 77svh));
   justify-self: end;
@@ -139,12 +141,14 @@
   color: var(--gold);
   cursor: pointer;
   letter-spacing: .02em;
-  font-size: 11px;
+  font: 600 clamp(12px, .94vw, 14px)/1.35 var(--font-sans);
 }
-.tools button:disabled { color: #969292; cursor: default; }
-.tools button:hover:enabled { color: white; }
+.tools button:disabled { color: var(--text-secondary); cursor: default; }
+.tools button:hover:enabled { color: var(--text-primary); }
 .contact button:focus-visible { outline: 2px solid var(--color-warm-gold); }
 .contact footer {
+  font: 600 var(--type-control)/1.4 var(--font-sans);
+  letter-spacing: .04em;
   gap: 3vw;
   border-top: 1px solid var(--border-subtle);
   padding-block: 1svh;
@@ -156,7 +160,7 @@
 @media (max-width: 800px) {
   .contact { padding-top: 86px; }
   .main { grid-template-columns: 100%; gap: 36px; padding-block: 40px; }
-  .copy h2 { font-size: min(12.7vw, 84px); }
+  .copy h2 { font-size: min(12.4vw, 84px); }
   .lab { width: 100%; }
   .tools { gap: 0 9px; }
   .tools p { flex-basis: 100%; padding-top: 12px; }

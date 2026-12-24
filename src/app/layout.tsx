@@ -1,42 +1,30 @@
 import type { Metadata } from "next";
-import {
-  Caveat_Brush,
-  Inter,
-  Inter_Tight,
-  JetBrains_Mono,
-  Space_Grotesk,
-} from "next/font/google";
+import { Caveat, IBM_Plex_Mono, Manrope, Space_Grotesk } from "next/font/google";
 import "@/styles/globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const interTight = Inter_Tight({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-inter-tight",
-  display: "swap",
-});
-
+// Variable faces cover the display and body weights with one Latin file each.
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-space-grotesk",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const manrope = Manrope({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-manrope",
   display: "swap",
 });
 
-const caveatBrush = Caveat_Brush({
+const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-caveat-brush",
+  weight: ["400", "500"],
+  variable: "--font-ibm-plex-mono",
+  display: "swap",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  variable: "--font-caveat",
   display: "swap",
 });
 
@@ -54,7 +42,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${interTight.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${caveatBrush.variable}`}
+      className={`${spaceGrotesk.variable} ${manrope.variable} ${plexMono.variable} ${caveat.variable}`}
     >
       <body className="min-h-screen bg-deep-black text-off-white antialiased">
         {children}

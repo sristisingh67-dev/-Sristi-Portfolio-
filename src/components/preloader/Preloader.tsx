@@ -428,7 +428,7 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
         ref={topBarRef}
         className="relative z-10 flex items-center justify-between opacity-0"
       >
-        <div className="font-[family-name:var(--font-display)] text-base font-semibold tracking-tight text-off-white sm:text-lg">
+        <div className="font-display text-base font-semibold tracking-tight text-off-white sm:text-lg">
           SS<span className="text-champagne-gold">.</span>
         </div>
         <div className="flex items-center gap-4 sm:gap-6">
@@ -437,12 +437,12 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
               type="button"
               onClick={handleSkipIntro}
               aria-label="Skip preloader intro"
-              className="cursor-pointer font-mono text-[10px] tracking-[0.2em] text-metallic-grey uppercase transition-colors hover:text-warm-gold focus-visible:outline focus-visible:outline-1 focus-visible:outline-champagne-gold sm:text-[11px]"
+              className="cursor-pointer font-sans text-[length:var(--type-control)] font-semibold tracking-[0.04em] text-metallic-grey uppercase transition-colors hover:text-warm-gold focus-visible:outline focus-visible:outline-1 focus-visible:outline-champagne-gold"
             >
               SKIP INTRO
             </button>
           )}
-          <div className="font-mono text-[10px] tracking-[0.22em] text-metallic-grey uppercase sm:text-[11px]">
+          <div className="font-mono text-[clamp(10px,0.84vw,12px)] tracking-[0.09em] text-metallic-grey uppercase">
             PORTFOLIO / 2026
           </div>
         </div>
@@ -453,11 +453,11 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
         {/* Centred Heading & Supporting Text */}
         <div ref={headingRef} className="mb-5 text-center opacity-0 md:mb-7">
           {isComplete ? (
-            <h1 className="font-[family-name:var(--font-display)] text-lg font-medium tracking-[0.24em] text-warm-gold uppercase sm:text-xl md:text-2xl">
+            <h1 className="font-display text-lg font-medium tracking-[0.09em] text-warm-gold uppercase sm:text-xl md:text-2xl">
               EXPERIENCE READY
             </h1>
           ) : (
-            <h1 className="font-[family-name:var(--font-display)] text-lg font-medium tracking-tight text-off-white sm:text-xl md:text-2xl">
+            <h1 className="font-display text-lg font-medium tracking-tight text-off-white sm:text-xl md:text-2xl">
               <span className="text-metallic-grey line-through decoration-champagne-gold/70 decoration-[1.5px]">
                 Loading.
               </span>{" "}
@@ -513,25 +513,25 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
                       <span className="flex h-8 w-8 items-center justify-center rounded-[4px] border border-champagne-gold/30 bg-charcoal/60 text-warm-gold">
                         <Icon className="h-4 w-4 stroke-[1.6]" aria-hidden="true" />
                       </span>
-                      <span className="font-mono text-[11px] tracking-[0.18em] text-champagne-gold">
+                      <span className="font-mono text-[11px] tracking-[0.09em] text-champagne-gold">
                         {category.index}
                       </span>
                     </div>
-                    <span className="hidden font-mono text-[10px] tracking-[0.18em] text-metallic-grey uppercase sm:inline-block">
+                    <span className="hidden font-mono text-[clamp(10px,0.84vw,12px)] tracking-[0.09em] text-metallic-grey uppercase sm:inline-block">
                       {category.statusTag}
                     </span>
                   </div>
 
                   <div className="max-w-md">
-                    <h2 className="font-[family-name:var(--font-display)] text-xl font-medium tracking-tight text-off-white sm:text-2xl lg:text-[26px]">
+                    <h2 className="font-display text-[clamp(20px,1.8vw,28px)] leading-[1.15] font-semibold tracking-[-0.035em] text-off-white">
                       {category.title}
                     </h2>
-                    <p className="mt-1.5 text-xs leading-relaxed text-metallic-grey sm:text-sm">
+                    <p className="mt-1.5 text-[clamp(13px,1.06vw,16px)] leading-[1.5] text-metallic-grey">
                       {category.description}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-white/[0.06] pt-2.5 font-mono text-[10px] tracking-[0.16em] text-metallic-grey uppercase">
+                  <div className="flex items-center justify-between border-t border-white/[0.06] pt-2.5 font-mono text-[clamp(10px,0.84vw,12px)] tracking-[0.09em] text-metallic-grey uppercase">
                     <span>SECTOR // {category.index}</span>
                     <span className="text-champagne-gold">ACTIVE</span>
                   </div>
@@ -546,14 +546,14 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
                   )}
                 >
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-[10px] tracking-[0.16em] text-metallic-grey">
+                    <span className="font-mono text-[clamp(10px,0.84vw,12px)] tracking-[0.09em] text-metallic-grey">
                       {category.index}
                     </span>
                     <Icon
                       className="h-3.5 w-3.5 text-metallic-grey stroke-[1.6]"
                       aria-hidden="true"
                     />
-                    <span className="font-[family-name:var(--font-display)] text-xs font-medium tracking-wide text-off-white/80">
+                    <span className="font-display text-xs font-medium tracking-wide text-off-white/80">
                       {category.title}
                     </span>
                   </div>
@@ -568,11 +568,11 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
                     isActive ? "pointer-events-none opacity-0" : "opacity-100"
                   )}
                 >
-                  <span className="font-mono text-[10px] tracking-[0.16em] text-metallic-grey">
+                  <span className="font-mono text-[clamp(10px,0.84vw,12px)] tracking-[0.09em] text-metallic-grey">
                     {category.index}
                   </span>
 
-                  <span className="vertical-panel-label font-[family-name:var(--font-display)] text-xs font-medium tracking-[0.16em] text-off-white/75 uppercase">
+                  <span className="vertical-panel-label font-display text-xs font-medium tracking-[0.09em] text-off-white/75 uppercase">
                     {category.title}
                   </span>
 
@@ -595,7 +595,7 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
         {/* Status + Large Right-Aligned Percentage */}
         <div className="mb-3 flex items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-champagne-gold uppercase sm:text-[11px]">
+            <div className="flex items-center gap-2 font-mono text-[clamp(10px,0.84vw,12px)] tracking-[0.09em] text-champagne-gold uppercase">
               <ArrowDownToLine
                 className={cn(
                   "h-3.5 w-3.5 stroke-[1.8]",
@@ -610,9 +610,9 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
             </p>
           </div>
 
-          <div className="font-[family-name:var(--font-display)] text-3xl font-medium tracking-tight tabular-nums text-off-white sm:text-4xl md:text-5xl">
+          <div className="w-[4ch] shrink-0 text-right font-mono text-[clamp(28px,3.3vw,48px)] leading-none font-medium tracking-[-0.045em] tabular-nums text-off-white">
             {formattedPercent}
-            <span className="ml-0.5 text-lg text-champagne-gold sm:text-2xl">%</span>
+            <span className="ml-0.5 text-[0.58em] text-champagne-gold">%</span>
           </div>
         </div>
 
@@ -646,7 +646,7 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
         </div>
 
         {/* Technical Loading Metadata */}
-        <div className="mt-2.5 flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-metallic-grey uppercase sm:text-[11px]">
+        <div className="mt-2.5 flex items-center justify-between font-mono text-[clamp(10px,0.84vw,12px)] tracking-[0.09em] text-metallic-grey uppercase">
           <span>ASSETS READY: {formattedAssetsReady}</span>
           <span className={cn(isComplete && "text-warm-gold")}>
             {isComplete ? "COMPLETE" : "PLEASE WAIT..."}

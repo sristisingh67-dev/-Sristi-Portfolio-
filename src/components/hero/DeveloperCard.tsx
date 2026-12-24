@@ -270,18 +270,18 @@ export function DeveloperCard({
 
           <div className="hero-card-connector relative z-10 -mt-px flex flex-col items-center">
             <div className="h-3 w-5 rounded-t-[3px] border border-white/20 bg-gradient-to-b from-[#3a393e] to-[#1a191c] shadow-sm" />
-            <div className="h-2 w-2.5 rounded-b-full border border-champagne-gold/45 bg-[#242326]" />
+            <div className="h-2 w-2.5 rounded-b-full border border-champagne-gold/45 bg-charcoal" />
           </div>
 
           <div
             ref={cardRef}
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
-            className="hero-id-card pointer-events-auto relative -mt-px w-[176px] rounded-[6px] border border-black/10 bg-off-white p-2.5 text-deep-black shadow-[0_20px_40px_-14px_rgba(0,0,0,0.85),0_2px_6px_rgba(0,0,0,0.35)]"
+            className="hero-id-card pointer-events-auto relative -mt-px w-[176px] rounded-[6px] border border-black/10 bg-off-white p-2.5 text-deep-black shadow-[0_16px_32px_-14px_rgba(0,0,0,0.65),0_2px_6px_rgba(0,0,0,0.35)]"
           >
             <div className="mx-auto mb-1.5 h-1.5 w-8 rounded-full bg-deep-black/15 shadow-inner" />
             <div className="flex items-center justify-between border-b border-deep-black/12 pb-1.5">
-              <span className="font-mono text-[8px] font-semibold tracking-[0.14em] text-deep-black uppercase">DEVELOPER CARD</span>
+              <span className="font-mono text-[8px] font-medium tracking-[0.09em] text-deep-black uppercase">DEVELOPER CARD</span>
               <span className="font-mono text-[8px] font-medium tracking-[0.1em] text-[#8A6D3B]">2026</span>
             </div>
             <div className="mt-2 flex items-center gap-2">
@@ -290,7 +290,7 @@ export function DeveloperCard({
                 <img src="/assets/hero/id-photo.webp" alt="Sristi Singh" className="h-full w-full object-cover object-center" />
               </div>
               <div className="min-w-0">
-                <p className="font-[family-name:var(--font-display)] text-[13px] font-semibold tracking-tight text-deep-black">Sristi Singh</p>
+                <p className="font-display text-[13px] font-semibold tracking-tight text-deep-black">Sristi Singh</p>
                 <p className="mt-0.5 text-[10px] leading-tight text-deep-black/70">Creative Development</p>
               </div>
             </div>
