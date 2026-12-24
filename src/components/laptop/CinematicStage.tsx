@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { createPortal } from "react-dom";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import "./showcase.css";
@@ -81,6 +82,7 @@ function ProjectDetails({ active, select }: { active: number; select: (index: nu
         <p className="work-summary" key={item.description}>{item.description}</p>
         <p className="work-stack" key={item.title}>{item.stack.join(" · ")}</p>
         <div className="work-links">
+          <Link className="work-case" href={`/projects/${item.id}`}>Explore Project <ArrowUpRight size={14} aria-hidden/></Link>
           {item.liveUrl && (
             <a href={item.liveUrl} target="_blank" rel="noopener noreferrer">
               Live Site <ArrowUpRight size={14} />
@@ -171,7 +173,7 @@ export function CinematicStage({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const projectRef = useRef<HTMLDivElement>(null);
   const selectRef = useRef<((next: number) => void) | null>(null);
-  const { active, selectProject } = useProjectSelection();
+  const { active, initialWork, selectProject } = useProjectSelection();
   const [showDetails, setShowDetails] = useState(false);
   const syncSelection = useRef<((next: number) => void) | null>(null);
 
@@ -185,11 +187,11 @@ export function CinematicStage({
     if (!stage || !hero || !canvas || !ctx || !project) return;
 
     const clips = Array.from(project.querySelectorAll("video"));
-    let index = 0;
+    let index = initialWork ?? 0;
     let fade: gsap.core.Tween | undefined;
     let pending: HTMLVideoElement | undefined;
     clips.forEach((clip, i) => {
-      clip.style.opacity = i === 0 ? "1" : "0";
+      clip.style.opacity = i === index ? "1" : "0";
       clip.style.zIndex = "0";
     });
     const playClip = (clip: HTMLVideoElement) => {
@@ -403,7 +405,13 @@ export function CinematicStage({
       if (!video && !frames) throw new Error("No playable dive media");
       paint();
       ready = true;
-      if (forward) play();
+      if (initialWork !== undefined && laptop && !forward) {
+        // Seek to the finished composition while retaining the reverse timeline.
+        forward = true;
+        timeline.pause().progress(1, true);
+        render();
+        phase("LAPTOP");
+      } else if (forward) play();
     };
     void prepare().catch(() => {
       if (disposed) return;
@@ -484,7 +492,13 @@ export function CinematicStage({
     const syncHomePosition = () => stage.toggleAttribute("data-away-from-home", window.scrollY > 0);
     syncHomePosition();
     // Let both fixed layers travel with the page beyond the final project.
+    let atTop = window.scrollY <= 0;
     const onScroll = () => {
+      // Only enter stack mode when leaving the laptop, never on subsequent skills scrolls.
+      if (atTop && window.scrollY > 0 && canvas.dataset.transitionPhase === "LAPTOP") {
+        selectProject(index);
+      }
+      atTop = window.scrollY <= 0;
       syncHomePosition();
       const offset = window.scrollY > 0 ? `0 -${window.scrollY}px` : "";
       canvas.style.translate = project.style.translate = offset;
@@ -525,7 +539,7 @@ export function CinematicStage({
         video.load();
       }
     };
-  }, [enabled, heroImageRef, onUnavailable, requestRef, stageRef, selectProject]);
+  }, [enabled, heroImageRef, onUnavailable, requestRef, stageRef, selectProject, initialWork]);
 
   useEffect(() => {
     syncSelection.current?.(active);

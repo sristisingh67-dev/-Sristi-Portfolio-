@@ -1,10 +1,11 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { buildIdeas, skills } from "@/data/skills";
-import { technologyKeys } from "@/data/projectTechnologies";
+import { buildIdeas, categories, skillDetails, skills, type Skill } from "@/data/skills";
+import { projectRoles, technologyKeys } from "@/data/projectTechnologies";
 import { useProjectSelection } from "@/components/ProjectSelection";
 import projects from "../../../public/projects/projects.json";
 import "./skills.css";
@@ -74,17 +75,22 @@ export function SkillsSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const { active, selectProject, allSkills, showAll } = useProjectSelection();
   const project = projects[active];
-  const keys = technologyKeys(allSkills ? null : project.id);
+  const [category, setCategory] = useState<Skill["category"] | null>(null);
+  const [alternate, setAlternate] = useState(false);
+  const keys = technologyKeys(allSkills ? null : project.id, category, alternate);
+  const filtered = !allSkills || !!category;
   const [choice, setChoice] = useState("React");
   const [idea, setIdea] = useState(-1);
   const available = keys.filter((item) => item.enabled);
   const skill = available.find((item) => item.name === choice) ?? available[0];
-  const suggestion = allSkills ? buildIdeas[idea] : undefined;
+  const suggestion = !filtered ? buildIdeas[idea] : undefined;
   const detail = suggestion ?? skill;
+  const info = skillDetails[skill.name];
+  const related = projects.filter(item => projectRoles[item.id]?.[skill.name]);
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
-    if (!section || allSkills) return;
+    if (!section || !filtered) return;
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.fromTo(".toolkit-key[data-lit] > span",
@@ -92,7 +98,7 @@ export function SkillsSection() {
         { filter: "brightness(1)", duration: 0.32, stagger: 0.035, clearProps: "filter" });
     }, section);
     return () => media.revert();
-  }, [active, allSkills]);
+  }, [active, allSkills, category, filtered]);
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
@@ -119,6 +125,7 @@ export function SkillsSection() {
         if (!visible || !entered || hovering || document.hidden || board.matches(":focus-within")) return;
         timer = window.setTimeout(() => {
           const choices = keys.filter((key) => key.getAttribute("aria-pressed") === "false" && key.ariaDisabled !== "true");
+          if (!choices.length) return;
           const face = gsap.utils.random(choices).firstElementChild;
           idle = gsap.to(face, {
             "--idle-press": "9%", duration: 0.18, ease: "sine.inOut",
@@ -190,30 +197,58 @@ export function SkillsSection() {
     setIdea(-1);
   }
 
-  function nextCategory() {
-    const rest = available.slice(available.indexOf(skill) + 1);
-    select(rest.find((item) => item.category !== skill.category) ?? available[0]);
+  function filter(value: Skill["category"] | null) {
+    setCategory(value);
+    setAlternate(false);
+    setIdea(-1);
   }
 
-  function chooseView(index: number) {
-    setIdea(-1);
-    if (index === projects.length) showAll();
-    else selectProject(index);
+  function nextCategory() {
+    if (allSkills && !category) {
+      setAlternate(!alternate);
+      setChoice(alternate ? "GSAP" : "Lucide React");
+      setIdea(-1);
+      return;
+    }
+    if (allSkills && category) {
+      const names = Object.keys(categories) as Skill["category"][];
+      filter(names[(names.indexOf(category) + 1) % names.length]);
+      return;
+    }
+    const rest = available.slice(available.indexOf(skill) + 1);
+    select(rest.find(item => item.category !== skill.category) ?? available[0]);
   }
+
+  function chooseProject(index: number) {
+    setIdea(-1);
+    selectProject(index);
+  }
+
+  const fnLabel = allSkills && !category
+    ? alternate ? "Show primary keys" : "Show more skills"
+    : "Next skill category";
 
   return (
-    <section ref={sectionRef} className="toolkit" aria-labelledby="toolkit-heading">
+    <section id="skills" ref={sectionRef} className="toolkit" aria-labelledby="toolkit-heading">
       <div className="toolkit-inner">
-        <p className="toolkit-label">02 — SKILLS &amp; TECHNOLOGIES</p>
+        <p className="toolkit-label">02 — MY SKILLS &amp; TECHNOLOGIES</p>
         <h2 id="toolkit-heading">Behind the Build<span>.</span></h2>
-        <p>Explore the languages, frameworks and tools powering each of my projects.</p>
-        <div className="toolkit-selector" role="group" aria-label="Filter technologies">
-          {[...projects.map((item) => item.title.replace(/ Page$/, "")), "All Skills"].map((label, i) => (
-            <button key={label} type="button" aria-pressed={i === (allSkills ? projects.length : active)}
-              onClick={() => chooseView(i)}>
-              {label}
-            </button>
-          ))}
+        <p>What I know. What I use. What I create.</p>
+        <div className="toolkit-controls">
+          <div className="toolkit-selector" role="group" aria-label="Exploration mode">
+            <button type="button" aria-pressed={allSkills} onClick={() => { setIdea(-1); showAll(); }}>My Toolkit</button>
+            <button type="button" aria-pressed={!allSkills} onClick={() => chooseProject(active)}>Project Stacks</button>
+          </div>
+          <div className="toolkit-filters" role="group" aria-label={allSkills ? "Skill categories" : "Project stack"}>
+            {allSkills ? <>
+              <button type="button" aria-pressed={!category} onClick={() => filter(null)}>All Skills</button>
+              {(Object.keys(categories) as Skill["category"][]).map(id =>
+                <button type="button" key={id} aria-pressed={category === id} onClick={() => filter(id)}>{categories[id]}</button>
+              )}
+            </> : projects.map((item,i) =>
+              <button key={item.id} type="button" aria-pressed={i === active} onClick={() => chooseProject(i)}>{item.title}</button>
+            )}
+          </div>
         </div>
         <div className="toolkit-layout">
           <div className="toolkit-rise">
@@ -233,7 +268,7 @@ export function SkillsSection() {
                   type="button"
                   className="toolkit-key"
                   data-group={skills[i].category}
-                  data-lit={!allSkills && item.enabled || undefined}
+                  data-lit={filtered && item.enabled || undefined}
                   aria-label={item.name}
                   title={item.name}
                   aria-disabled={!item.enabled}
@@ -245,33 +280,43 @@ export function SkillsSection() {
                 </button>
               ))}
               <button type="button" className="toolkit-key toolkit-gold" onClick={nextCategory}
-                aria-label="Next skill category" title="Next category">
+                aria-label={fnLabel} title={fnLabel}>
                 <span>Fn</span>
               </button>
               <button type="button" className="toolkit-key toolkit-space toolkit-gold"
+                aria-label={filtered ? "Next skill" : "Show a build idea"}
                 onClick={() => {
-                  if (allSkills) setIdea((i) => (i + 1) % buildIdeas.length);
+                  if (!filtered) setIdea((i) => (i + 1) % buildIdeas.length);
                   else select(available[(available.indexOf(skill) + 1) % available.length]);
                 }}>
                 <span>LET&apos;S BUILD SOMETHING</span>
               </button>
             </div>
+            <div className="toolkit-hint">
+              <span>Explore my skills, one keystroke at a time.</span>
+              {allSkills && !category && <button type="button" onClick={nextCategory}>Fn · {fnLabel}</button>}
+            </div>
           </div>
           <div className="toolkit-panel">
-            <p className="toolkit-project">
-              {project.title} <span>{number(active + 1)} / {number(projects.length)}</span>
-            </p>
             <div aria-live="polite" aria-atomic="true">
               <div className="toolkit-detail" key={detail.description}>
                 <p className="toolkit-label">
                   {suggestion ? "Build idea" : skill.category}
-                  <span>{suggestion ? number(idea + 1) : number(keys.indexOf(skill) + 1)} / {number(suggestion ? buildIdeas.length : skills.length)}</span>
+                  <span>{number(suggestion ? idea + 1 : available.indexOf(skill) + 1)} / {number(suggestion ? buildIdeas.length : available.length)}</span>
                 </p>
-                <h3>{detail.name}</h3>
+                <h3>{detail.name === "DSA" ? "Data Structures and Algorithms" : detail.name}</h3>
                 <p>{detail.description}</p>
+                {!suggestion && <>
+                  <dl>
+                    <dt>{info.context ?? "Application"}</dt><dd>{info.application}</dd>
+                    <dt>Concepts</dt><dd>{info.concepts}</dd>
+                  </dl>
+                  {related.length > 0 && <div className="toolkit-related">
+                    {related.map(item => <Link key={item.id} href={`/projects/${item.id}`}>{item.title} ↗</Link>)}
+                  </div>}
+                </>}
               </div>
             </div>
-            <p className="toolkit-hint">Explore my skills, one keystroke at a time.</p>
           </div>
         </div>
       </div>

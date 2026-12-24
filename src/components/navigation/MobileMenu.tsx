@@ -74,7 +74,7 @@ export function MobileMenu({
                   id: "contact",
                   label: "Contact",
                   href: "#contact",
-                  implemented: false,
+                  implemented: true,
                 })
               }
               className="inline-flex items-center gap-2 border border-champagne-gold/45 bg-charcoal/50 px-4 py-2.5 font-mono text-xs tracking-[0.14em] text-warm-gold uppercase"

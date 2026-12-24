@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useProjectSelection } from "@/components/ProjectSelection";
+import { navigateToContact } from "./navigateToContact";
 import { MobileMenu } from "./MobileMenu";
 
 export interface NavItem {
@@ -15,29 +17,35 @@ export interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { id: "home", label: "Home", href: "#hero", implemented: true },
-  { id: "work", label: "Work", href: "#work", implemented: false },
+  { id: "work", label: "Work", href: "#work", implemented: true },
   { id: "about", label: "About", href: "#about", implemented: true },
-  { id: "skills", label: "Skills", href: "#skills", implemented: false },
-  { id: "contact", label: "Contact", href: "#contact", implemented: false },
+  { id: "skills", label: "Skills", href: "#skills", implemented: true },
+  { id: "contact", label: "Contact", href: "#contact", implemented: true },
 ];
 
 export interface NavbarProps {
   visible?: boolean;
+  onWork: () => void;
   talkButtonRef?: React.Ref<HTMLAnchorElement>;
 }
 
-export function Navbar({ visible = true, talkButtonRef }: NavbarProps) {
+export function Navbar({ visible = true, onWork, talkButtonRef }: NavbarProps) {
+  const { showAll } = useProjectSelection();
   const [activeId, setActiveId] = useState("home");
   const [isMobileOpen, setIsMobileOpen] = useState<boolean>(false);
   const [pendingNotice, setPendingNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    const about = document.getElementById("about");
-    if (!about) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      setActiveId((current) => entry.isIntersecting ? "about" : current === "about" ? "home" : current);
-    }, { rootMargin: "-72px 0px 0px" });
-    observer.observe(about);
+    const sections = document.querySelectorAll<HTMLElement>("#skills, #about, #contact");
+    const observer = new IntersectionObserver(() => {
+      const center = (window.innerHeight + 72) / 2;
+      const active = Array.from(sections).find((section) => {
+        const { top, bottom } = section.getBoundingClientRect();
+        return top <= center && bottom > center;
+      });
+      setActiveId(active?.id ?? "home");
+    }, { rootMargin: "-72px 0px 0px", threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
+    sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, []);
 
@@ -53,6 +61,14 @@ export function Navbar({ visible = true, talkButtonRef }: NavbarProps) {
   ) => {
     e.preventDefault();
     setIsMobileOpen(false);
+
+    if (item.id === "work") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      onWork();
+      return;
+    }
+    if (item.id === "skills") showAll();
+    if (item.id === "contact") return navigateToContact(e);
 
     if (item.implemented) {
       const target = document.querySelector(item.href);
@@ -128,14 +144,7 @@ export function Navbar({ visible = true, talkButtonRef }: NavbarProps) {
             <a
               ref={talkButtonRef}
               href="#contact"
-              onClick={(e) =>
-                handleNavClick(e, {
-                  id: "contact",
-                  label: "Contact",
-                  href: "#contact",
-                  implemented: false,
-                })
-              }
+              onClick={(e) => handleNavClick(e, NAV_ITEMS[4])}
               className="hero-talk-button group hidden items-center gap-1 border border-white/15 bg-deep-black/35 px-1.5 py-1.5 font-mono text-[9px] tracking-[0.1em] text-off-white uppercase transition-colors duration-300 hover:border-champagne-gold/70 hover:text-champagne-gold min-[1024px]:inline-flex min-[1200px]:gap-1.5 min-[1200px]:px-2.5 min-[1200px]:text-[10px] min-[1440px]:px-3.5 min-[1440px]:text-[11px]"
             >
               <span>Let&apos;s Talk</span>

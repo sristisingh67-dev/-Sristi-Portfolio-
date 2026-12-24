@@ -1,0 +1,67 @@
+﻿html:has(.modal[open]), body:has(.modal[open]) { overflow: hidden; }
+.modal {
+  margin: auto;
+  padding: 0;
+  width: min(550px, 92vw);
+  max-height: 90dvh;
+  background: #111113;
+  color: var(--color-off-white);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  overscroll-behavior: contain;
+  font: 400 15px/1.55 var(--font-sans);
+  text-transform: none;
+  letter-spacing: normal;
+}
+.modal::backdrop { background: #050506bb; backdrop-filter: blur(5px); }
+.panel {
+  padding: clamp(20px, 4vw, 40px);
+  background: linear-gradient(145deg, #1e1e21, var(--bg-primary));
+}
+.top, .social, .address, .modal button, .modal a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.top, .address { justify-content: space-between; }
+.top, .social, .address button, .actions a {
+  font: 500 12px/1.4 var(--font-mono);
+  color: var(--color-warm-gold);
+}
+.top { letter-spacing: .12em; font-size: 11px; }
+.modal button, .modal a { min-height: 44px; cursor: pointer; }
+.top button { width: 44px; justify-content: center; margin: -8px; }
+.modal h3 {
+  font: 700 clamp(32px, 6vw, 52px)/1.02 var(--font-display);
+  letter-spacing: -.05em;
+  margin: 24px 0 14px;
+}
+.panel p { color: #bcbab8; }
+.address {
+  margin-top: 24px;
+  padding: 6px 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-primary);
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.address input { min-width: 0; flex: 1 1 215px; font-size: 15px; height: 40px; }
+.actions { display: grid; gap: 10px; margin-top: 16px; }
+.actions a { justify-content: space-between; padding: 0 16px; border: 1px solid #ffffff30; }
+.actions a:first-child { background: var(--gold); color: var(--bg-primary); }
+.social { gap: 24px; margin: 12px 0; }
+.modal a:hover, .modal button:hover { text-decoration: underline; }
+.modal :focus-visible { outline: 2px solid var(--color-warm-gold); outline-offset: 2px; }
+.available { border-top: 1px solid var(--border-subtle); padding-top: 16px; font-size: 13px; }
+.available::before { content: "●"; margin-right: 9px; color: var(--gold); }
+@media (prefers-reduced-motion: no-preference) {
+  .modal[open] { animation: enter .24s ease-out, pulse 4s ease-in-out infinite; }
+  .modal[open]::backdrop { animation: fade .24s ease-out; }
+}
+@keyframes enter { from { opacity: 0; transform: scale(.965); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pulse {
+  45%, 55% { border-color: var(--gold); box-shadow: 0 0 14px #c5a46d19; }
+  50% { border-color: var(--border-strong); }
+}
+

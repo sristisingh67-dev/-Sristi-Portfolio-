@@ -1,27 +1,22 @@
-"use client";
+﻿"use client";
 
 import React from "react";
+import { navigateToContact } from "../navigation/navigateToContact";
 import { ArrowUpRight } from "lucide-react";
 
 export interface HeroContentProps {
   introRef?: React.Ref<HTMLDivElement>;
   ctaRef?: React.Ref<HTMLDivElement>;
-  onActionNotice?: (message: string) => void;
   onStartDive?: () => void;
 }
 
 export function HeroContent({
   introRef,
   ctaRef,
-  onActionNotice,
   onStartDive,
 }: HeroContentProps) {
   const handlePrimary = () => {
     onStartDive?.();
-  };
-
-  const handleSecondary = () => {
-    onActionNotice?.("Contact section will be implemented in an upcoming phase.");
   };
 
   return (
@@ -54,13 +49,12 @@ export function HeroContent({
           />
         </button>
 
-        <button
-          type="button"
-          onClick={handleSecondary}
+        <a
+          href="#contact" onClick={navigateToContact}
           className="inline-flex h-10 cursor-pointer items-center rounded-[3px] border border-champagne-gold/70 bg-deep-black/75 px-4 font-mono text-[11px] tracking-[0.12em] text-off-white uppercase transition-colors duration-300 hover:bg-charcoal hover:text-warm-gold"
         >
           Get In Touch
-        </button>
+        </a>
       </div>
     </div>
   );

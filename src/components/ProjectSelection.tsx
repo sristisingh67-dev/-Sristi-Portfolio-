@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 
 interface Selection {
+  initialWork?: number;
   active: number;
   allSkills: boolean;
   selectProject: (index: number) => void;
@@ -11,16 +12,16 @@ interface Selection {
 
 const ProjectContext = createContext<Selection | null>(null);
 
-export function ProjectProvider({ children }: { children: ReactNode }) {
-  const [active, setActive] = useState(0);
-  const [allSkills, setAllSkills] = useState(false);
+export function ProjectProvider({ children, initialWork }: { children: ReactNode; initialWork?: number }) {
+  const [active, setActive] = useState(initialWork ?? 0);
+  const [allSkills, setAllSkills] = useState(initialWork === undefined);
   const selectProject = useCallback((index: number) => {
     setActive(index);
     setAllSkills(false);
   }, []);
 
   return (
-    <ProjectContext.Provider value={{ active, allSkills, selectProject, showAll: () => setAllSkills(true) }}>
+    <ProjectContext.Provider value={{ initialWork, active, allSkills, selectProject, showAll: () => setAllSkills(true) }}>
       {children}
     </ProjectContext.Provider>
   );

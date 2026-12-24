@@ -1,13 +1,21 @@
-import { categories, skills } from "./skills";
+import { categories, skills, type Skill } from "./skills";
 
-// Secondary legends share physical keys so the 7 × 4 board never changes shape.
-const secondary = [
-  { slot: "GSAP", name: "Lucide React", legend: "Luc", category: "Icons" },
-  { slot: "Framer Motion", name: "React Icons", legend: "RI", category: "Icons" },
-  { slot: "Next.js", name: "React Router", legend: "RR", category: "Routing" },
-  { slot: "Networking", name: "EmailJS", legend: "Mail", category: "Email delivery" },
-  { slot: "NumPy", name: "Node.js", legend: "Node", category: "Server runtime" },
-  { slot: "Pandas", name: "Express", legend: "Exp", category: "Backend framework" },
+// Keep every alternate on a key outside its own category.
+const secondary: (Skill & { slot: string })[] = [
+  { slot: "C++", name: "TensorFlow", legend: "TF", category: "data", description: "Build and train machine learning models with tensor operations." },
+  { slot: "Python", name: "Keras", legend: "Keras", category: "data", description: "Define neural networks by combining layers through a high-level API." },
+  { slot: "JavaScript", name: "CNN", legend: "CNN", category: "data", description: "Convolutional neural networks learn spatial patterns from images." },
+  { slot: "HTML", name: "Arduino", legend: "Ard", category: "hardware", description: "Program microcontrollers to read inputs and control electronic components." },
+  { slot: "CSS", name: "Circuit Analysis", legend: "CA", category: "hardware", description: "Determine voltages and currents in electrical networks." },
+  { slot: "React", name: "LAN", legend: "LAN", category: "networking", description: "A local area network connects devices within a site." },
+  { slot: "Next.js", name: "VPN", legend: "VPN", category: "networking", description: "A virtual private network creates a private connection over a shared network." },
+  { slot: "Tailwind CSS", name: "MPLS", legend: "MPLS", category: "networking", description: "Multiprotocol Label Switching forwards traffic along paths using short labels." },
+  { slot: "GSAP", name: "Lucide React", legend: "Luc", category: "frontend", description: "Use React components to render consistent line icons." },
+  { slot: "Framer Motion", name: "React Icons", legend: "RI", category: "frontend", description: "Bring icons from different collections into a React interface." },
+  { slot: "C", name: "React Router", legend: "RR", category: "frontend", description: "Connect URLs to views in a React application." },
+  { slot: "Networking", name: "EmailJS", legend: "Mail", category: "frontend", description: "Send form data through a configured email template." },
+  { slot: "NumPy", name: "Node.js", legend: "Node", category: "frontend", description: "Run JavaScript services outside the browser." },
+  { slot: "Pandas", name: "Express", legend: "Exp", category: "frontend", description: "Organize HTTP requests into routes and middleware." },
 ];
 
 // Keyed by the stable project IDs in public/projects/projects.json.
@@ -19,7 +27,6 @@ export const projectRoles: Record<string, Record<string, string>> = {
     React: "Composes the event hero, world map, flight routes and navigation.",
     "Tailwind CSS": "Positions the map layers and adjusts navigation spacing across screen sizes.",
     Vite: "Builds the landing page with the React and Tailwind CSS plugins.",
-    "Lucide React": "Provides the chevron in the repository’s reusable accordion component.",
     Vercel: "Hosts the public INTEL-X event landing page.",
   },
   "lead-contact": {
@@ -46,18 +53,18 @@ export const projectRoles: Record<string, Record<string, string>> = {
   },
 };
 
-export function technologyKeys(projectId: string | null) {
+export function technologyKeys(projectId: string | null, category: Skill["category"] | null = null, alternate = false) {
   const roles = projectId ? projectRoles[projectId] : undefined;
-  return skills.map((skill) => {
-    const alternate = secondary.find((key) => key.slot === skill.name && roles?.[key.name]);
-    const name = alternate?.name ?? skill.name;
+  return skills.map(base => {
+    const extra = secondary.find(key => (roles && key.name === "React Router" ? "Next.js" : key.slot) === base.name &&
+      (roles ? !!roles[key.name] : category ? category === key.category : alternate));
+    const item = extra ?? base;
     return {
-      name,
-      legend: alternate?.legend ?? skill.legend,
-      category: alternate?.category ?? categories[skill.category],
-      description: roles?.[name] ?? skill.description,
-      enabled: !roles || !!roles[name],
-      original: alternate ? skill.legend : undefined,
+      ...item,
+      category: categories[item.category],
+      description: roles?.[item.name] ?? item.description,
+      enabled: roles ? !!roles[item.name] : !category || category === item.category,
+      original: extra ? base.legend : undefined,
     };
   });
 }

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
@@ -260,7 +260,7 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
       />
 
       {/* Layer 4: Navigation, Interactive Hero Content & Developer Card */}
-      <Navbar visible={isNavVisible || (isPreloaderComplete && prefersReducedMotion)} talkButtonRef={talkButtonRef} />
+      <Navbar onWork={requestDive} visible={isNavVisible || (isPreloaderComplete && prefersReducedMotion)} talkButtonRef={talkButtonRef} />
 
       <div
         ref={uiLayerRef}
@@ -282,7 +282,6 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
           <HeroContent
             introRef={introRef}
             ctaRef={ctaRef}
-            onActionNotice={setActionNotice}
             onStartDive={requestDive}
           />
         </div>
