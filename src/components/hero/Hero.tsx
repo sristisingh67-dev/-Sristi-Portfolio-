@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { AnimatePresence, motion } from "framer-motion";
+import type { SectionId } from "@/components/navigation/sections";
 import { Navbar } from "@/components/navigation/Navbar";
 import { getCoverImageGeometry, mapImageBounds } from "@/lib/image-geometry";
 import { CinematicStage, type DiveDirection } from "@/components/laptop/CinematicStage";
@@ -31,6 +32,7 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
   const uiLayerRef = useRef<HTMLDivElement>(null);
   const diveRequestRef = useRef<((direction: DiveDirection) => void) | null>(null);
 
+  const [activeId, setActiveId] = useState<SectionId>("home");
   const [isNavVisible, setIsNavVisible] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
@@ -218,8 +220,10 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
   }, [isPreloaderComplete, prefersReducedMotion]);
 
   return (
+    <>
+      <Navbar activeId={activeId} visible={isNavVisible || (isPreloaderComplete && prefersReducedMotion)} talkButtonRef={talkButtonRef} />
     <section
-      id="hero"
+      id="home"
       ref={heroStageRef}
       data-hero-stage
       aria-label="Sristi Singh Hero"
@@ -259,8 +263,8 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
         className="hero-grain pointer-events-none absolute inset-0 z-35"
       />
 
-      {/* Layer 4: Navigation, Interactive Hero Content & Developer Card */}
-      <Navbar onWork={requestDive} visible={isNavVisible || (isPreloaderComplete && prefersReducedMotion)} talkButtonRef={talkButtonRef} />
+      {/* Layer 4: Interactive Hero Content & Developer Card */}
+
 
       <div
         ref={uiLayerRef}
@@ -297,7 +301,9 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
         <ScrollIndicator ref={scrollRef} onActivate={requestDive} />
       </div>
 
+    </section>
       <CinematicStage
+        onSection={setActiveId}
         stageRef={heroStageRef}
         heroImageRef={heroImageRef}
         requestRef={diveRequestRef}
@@ -319,6 +325,6 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
           </motion.div>
         )}
       </AnimatePresence>
-    </section>
+    </>
   );
 }

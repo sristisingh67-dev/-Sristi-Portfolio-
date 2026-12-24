@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { navigateSection } from "../navigation/sections";
 import { useState } from "react";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { Playground } from "./Playground";
@@ -43,7 +44,7 @@ export function ContactSection() {
         <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>Email ↗</button>
         <a href={contact.linkedin}>LinkedIn ↗</a>
         <a href={contact.github}>GitHub ↗</a>
-        <a href="#hero">Back to top <ArrowUp size={14} aria-hidden/></a>
+        <a href="#home" onClick={navigateSection}>Back to top <ArrowUp size={14} aria-hidden/></a>
       </footer>
       {open && <ContactModal dismiss={() => setOpen(false)}/>}
     </section>

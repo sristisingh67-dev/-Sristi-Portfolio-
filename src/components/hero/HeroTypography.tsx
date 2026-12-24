@@ -43,7 +43,7 @@ export const HeroTypography = React.forwardRef<HTMLDivElement>(
           ? Math.min(
               width - hairRight - clearance - safeMargin,
               (() => {
-                const talkButton = stage.querySelector<HTMLAnchorElement>(
+                const talkButton = document.querySelector<HTMLAnchorElement>(
                   ".hero-talk-button"
                 );
                 if (!talkButton) return width - hairRight - clearance - safeMargin;

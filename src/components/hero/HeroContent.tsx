@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import React from "react";
-import { navigateToContact } from "../navigation/navigateToContact";
+import { navigateSection } from "../navigation/sections";
 import { ArrowUpRight } from "lucide-react";
 
 export interface HeroContentProps {
@@ -50,7 +50,7 @@ export function HeroContent({
         </button>
 
         <a
-          href="#contact" onClick={navigateToContact}
+          href="#contact" onClick={navigateSection}
           className="inline-flex h-10 cursor-pointer items-center rounded-[3px] border border-champagne-gold/70 bg-deep-black/75 px-4 font-mono text-[11px] tracking-[0.12em] text-off-white uppercase transition-colors duration-300 hover:bg-charcoal hover:text-warm-gold"
         >
           Get In Touch

@@ -1,84 +1,41 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { useProjectSelection } from "@/components/ProjectSelection";
-import { navigateToContact } from "./navigateToContact";
+import { navigateSection, type SectionId } from "./sections";
 import { MobileMenu } from "./MobileMenu";
+import "./navigation.css";
 
 export interface NavItem {
-  id: string;
+  id: SectionId;
   label: string;
   href: string;
-  implemented?: boolean;
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { id: "home", label: "Home", href: "#hero", implemented: true },
-  { id: "work", label: "Work", href: "#work", implemented: true },
-  { id: "about", label: "About", href: "#about", implemented: true },
-  { id: "skills", label: "Skills", href: "#skills", implemented: true },
-  { id: "contact", label: "Contact", href: "#contact", implemented: true },
-];
-
-export interface NavbarProps {
+interface NavbarProps {
   visible?: boolean;
-  onWork: () => void;
+  activeId: SectionId;
+  projectSlug?: string;
+  children?: React.ReactNode;
   talkButtonRef?: React.Ref<HTMLAnchorElement>;
 }
 
-export function Navbar({ visible = true, onWork, talkButtonRef }: NavbarProps) {
-  const { showAll } = useProjectSelection();
-  const [activeId, setActiveId] = useState("home");
-  const [isMobileOpen, setIsMobileOpen] = useState<boolean>(false);
-  const [pendingNotice, setPendingNotice] = useState<string | null>(null);
+export function Navbar({ visible = true, activeId, projectSlug, children, talkButtonRef }: NavbarProps) {
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const prefix = projectSlug ? "/?project=" + encodeURIComponent(projectSlug) : "";
+  const items: NavItem[] = [
+    { id: "home", label: "Home", href: prefix + "#home" },
+    { id: "work", label: "Work", href: prefix + "#work" },
+    { id: "about", label: "About Me", href: prefix + "#about" },
+    { id: "skills", label: "Skills", href: prefix + "#skills" },
+  ];
+  const talk = prefix + "#contact";
 
-  useEffect(() => {
-    const sections = document.querySelectorAll<HTMLElement>("#skills, #about, #contact");
-    const observer = new IntersectionObserver(() => {
-      const center = (window.innerHeight + 72) / 2;
-      const active = Array.from(sections).find((section) => {
-        const { top, bottom } = section.getBoundingClientRect();
-        return top <= center && bottom > center;
-      });
-      setActiveId(active?.id ?? "home");
-    }, { rootMargin: "-72px 0px 0px", threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!pendingNotice) return;
-    const timer = window.setTimeout(() => setPendingNotice(null), 2600);
-    return () => window.clearTimeout(timer);
-  }, [pendingNotice]);
-
-  const handleNavClick = (
-    e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
-    item: NavItem
-  ) => {
-    e.preventDefault();
+  function handleNavClick(event: React.MouseEvent<HTMLAnchorElement>) {
     setIsMobileOpen(false);
-
-    if (item.id === "work") {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      onWork();
-      return;
-    }
-    if (item.id === "skills") showAll();
-    if (item.id === "contact") return navigateToContact(e);
-
-    if (item.implemented) {
-      const target = document.querySelector(item.href);
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      target?.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
-      return;
-    }
-
-    setPendingNotice(`${item.label} section coming in the next phase.`);
-  };
+    if (!projectSlug) navigateSection(event);
+  }
 
   const renderNavItem = (item: NavItem) => {
     const isActive = activeId === item.id;
@@ -87,7 +44,7 @@ export function Navbar({ visible = true, onWork, talkButtonRef }: NavbarProps) {
         key={item.id}
         href={item.href}
         aria-current={isActive ? "location" : undefined}
-        onClick={(e) => handleNavClick(e, item)}
+        onClick={handleNavClick}
         className={cn(
           "group relative py-1 font-sans text-[11px] tracking-[0.08em] uppercase transition-colors duration-300",
           isActive
@@ -111,16 +68,19 @@ export function Navbar({ visible = true, onWork, talkButtonRef }: NavbarProps) {
     <>
       <header
         aria-label="Primary navigation"
+        inert={!visible}
         className={cn(
-          "fixed inset-x-0 top-0 z-50 transition-opacity duration-500",
+          "inset-x-0 top-0 z-[80] transition-opacity duration-500",
+          projectSlug ? "relative border-b border-white/10" : "fixed",
+          activeId !== "home" && activeId !== "work" && !projectSlug && "bg-deep-black/85 backdrop-blur-sm",
           visible ? "opacity-100" : "pointer-events-none opacity-0"
         )}
       >
         <div className="hero-nav-shell flex h-16 w-full items-center justify-between md:h-[72px]">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4 lg:gap-5">
             <a
-              href="#hero"
-              onClick={(e) => handleNavClick(e, NAV_ITEMS[0])}
+              href={items[0].href}
+              onClick={handleNavClick}
               className="shrink-0 font-[family-name:var(--font-display)] text-base font-semibold tracking-tight text-off-white transition-opacity hover:opacity-85 sm:text-lg"
             >
               SS<span className="text-champagne-gold">.</span>
@@ -130,22 +90,18 @@ export function Navbar({ visible = true, onWork, talkButtonRef }: NavbarProps) {
               aria-label="Primary sections"
               className="hero-nav-left hidden items-center gap-[clamp(0.55rem,1.1vw,1.25rem)] min-[1024px]:flex"
             >
-              {NAV_ITEMS.slice(0, 4).map(renderNavItem)}
+              {items.map(renderNavItem)}
             </nav>
           </div>
 
+          {children}
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <nav
-              aria-label="Contact navigation"
-              className="hero-nav-right hidden items-center gap-2 min-[1024px]:flex min-[1200px]:gap-3"
-            >
-              {renderNavItem(NAV_ITEMS[4])}
-            </nav>
             <a
               ref={talkButtonRef}
-              href="#contact"
-              onClick={(e) => handleNavClick(e, NAV_ITEMS[4])}
-              className="hero-talk-button group hidden items-center gap-1 border border-white/15 bg-deep-black/35 px-1.5 py-1.5 font-mono text-[9px] tracking-[0.1em] text-off-white uppercase transition-colors duration-300 hover:border-champagne-gold/70 hover:text-champagne-gold min-[1024px]:inline-flex min-[1200px]:gap-1.5 min-[1200px]:px-2.5 min-[1200px]:text-[10px] min-[1440px]:px-3.5 min-[1440px]:text-[11px]"
+              href={talk}
+              aria-current={activeId === "contact" ? "location" : undefined}
+              onClick={handleNavClick}
+              className="hero-talk-button group hidden items-center gap-1 border border-champagne-gold/70 bg-deep-black/35 aria-[current=location]:bg-champagne-gold/15 aria-[current=location]:text-champagne-gold px-1.5 py-1.5 font-mono text-[9px] tracking-[0.1em] text-off-white uppercase transition-colors duration-300 hover:border-champagne-gold/70 hover:text-champagne-gold min-[1024px]:inline-flex min-[1200px]:gap-1.5 min-[1200px]:px-2.5 min-[1200px]:text-[10px] min-[1440px]:px-3.5 min-[1440px]:text-[11px]"
             >
               <span>Let&apos;s Talk</span>
               <ArrowUpRight
@@ -170,26 +126,12 @@ export function Navbar({ visible = true, onWork, talkButtonRef }: NavbarProps) {
           </div>
         </div>
 
-        {/* Graceful notice for upcoming portfolio sections */}
-        <AnimatePresence>
-          {pendingNotice && (
-            <motion.div
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.25 }}
-              className="pointer-events-none mx-auto mt-1 flex w-fit items-center gap-2 rounded-[4px] border border-champagne-gold/30 bg-deep-black/90 px-3.5 py-1.5 font-mono text-[10px] tracking-[0.16em] text-champagne-gold uppercase"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-champagne-gold" />
-              <span>{pendingNotice}</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </header>
 
       <MobileMenu
         isOpen={isMobileOpen}
-        items={NAV_ITEMS}
+        items={items}
+        talk={talk}
         activeId={activeId}
         onClose={() => setIsMobileOpen(false)}
         onSelect={handleNavClick}

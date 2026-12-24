@@ -229,9 +229,9 @@ export function SkillsSection() {
     : "Next skill category";
 
   return (
-    <section id="skills" ref={sectionRef} className="toolkit" aria-labelledby="toolkit-heading">
+    <section id="skills" tabIndex={-1} ref={sectionRef} className="toolkit" aria-labelledby="toolkit-heading">
       <div className="toolkit-inner">
-        <p className="toolkit-label">02 — MY SKILLS &amp; TECHNOLOGIES</p>
+        <p className="toolkit-label">03 — MY SKILLS &amp; TECHNOLOGIES</p>
         <h2 id="toolkit-heading">Behind the Build<span>.</span></h2>
         <p>What I know. What I use. What I create.</p>
         <div className="toolkit-controls">

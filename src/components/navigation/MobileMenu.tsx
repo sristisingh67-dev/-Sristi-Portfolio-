@@ -9,17 +9,16 @@ import type { NavItem } from "./Navbar";
 export interface MobileMenuProps {
   isOpen: boolean;
   items: NavItem[];
+  talk: string;
   activeId: string;
   onClose: () => void;
-  onSelect: (
-    e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
-    item: NavItem
-  ) => void;
+  onSelect: React.MouseEventHandler<HTMLAnchorElement>;
 }
 
 export function MobileMenu({
   isOpen,
   items,
+  talk,
   activeId,
   onClose,
   onSelect,
@@ -35,7 +34,7 @@ export function MobileMenu({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[calc(var(--z-nav)-1)] flex flex-col justify-between bg-deep-black/95 px-6 pt-24 pb-10 backdrop-blur-md min-[1024px]:hidden"
+          className="fixed inset-0 z-[79] overflow-y-auto flex flex-col justify-between bg-deep-black/95 px-6 pt-24 pb-10 backdrop-blur-md min-[1024px]:hidden"
         >
           <nav className="flex flex-col gap-4">
             {items.map((item, index) => {
@@ -44,7 +43,8 @@ export function MobileMenu({
                 <motion.a
                   key={item.id}
                   href={item.href}
-                  onClick={(e) => onSelect(e, item)}
+                  onClick={onSelect}
+                  aria-current={isActive ? "location" : undefined}
                   initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{
@@ -67,21 +67,15 @@ export function MobileMenu({
           </nav>
 
           <div className="flex items-center justify-between border-t border-white/[0.08] pt-6">
-            <button
-              type="button"
-              onClick={(e) =>
-                onSelect(e, {
-                  id: "contact",
-                  label: "Contact",
-                  href: "#contact",
-                  implemented: true,
-                })
-              }
-              className="inline-flex items-center gap-2 border border-champagne-gold/45 bg-charcoal/50 px-4 py-2.5 font-mono text-xs tracking-[0.14em] text-warm-gold uppercase"
+            <a
+              href={talk}
+              onClick={onSelect}
+              aria-current={activeId === "contact" ? "location" : undefined}
+              className="inline-flex aria-[current=location]:bg-champagne-gold/20 items-center gap-2 border border-champagne-gold/45 bg-charcoal/50 px-4 py-2.5 font-mono text-xs tracking-[0.14em] text-warm-gold uppercase"
             >
               <span>Let&apos;s Talk</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+            </a>
 
             <button
               type="button"

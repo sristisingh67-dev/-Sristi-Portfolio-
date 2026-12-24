@@ -1,0 +1,40 @@
+.hero-nav-shell {
+  padding-inline: max(env(safe-area-inset-left), clamp(1.125rem, 3.2vw, 3.5rem));
+  padding-right: max(env(safe-area-inset-right), clamp(1.125rem, 3.2vw, 3.5rem));
+}
+
+.hero-nav-left {
+  white-space: nowrap;
+}
+
+
+
+@media (max-width: 1199px) and (min-width: 1024px) {
+  .hero-nav-left {
+    gap: 0.55rem;
+  }
+
+  .hero-nav-shell > div:first-child {
+    gap: 0.65rem;
+  }
+
+
+
+  .hero-talk-button {
+    padding-inline: 0.375rem;
+    font-size: 8px;
+  }
+}
+
+
+.project-return {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 32px);
+  font: 500 clamp(10px, .85vw, 14px)/1.4 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.project-return a { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+.project-return a:hover, .project-return strong { color: var(--color-champagne-gold); }
+.project-return span { color: #aaa8a5; }

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { createPortal } from "react-dom";
+import { sectionEvent, sectionFromHash, type SectionId } from "@/components/navigation/sections";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import "./showcase.css";
 import projects from "../../../public/projects/projects.json";
@@ -21,6 +21,7 @@ export interface CinematicStageProps {
   stageRef: React.RefObject<HTMLElement | null>;
   heroImageRef: React.RefObject<HTMLImageElement | null>;
   requestRef: React.MutableRefObject<((direction: DiveDirection) => void) | null>;
+  onSection: (id: SectionId) => void;
   enabled: boolean;
   onUnavailable: () => void;
 }
@@ -54,7 +55,7 @@ function ProjectDetails({ active, select }: { active: number; select: (index: nu
   const item = projects[active];
   return (
     <section className="project-showcase" aria-label="Selected work">
-      <h2>Selected work</h2>
+      <h2>01 — SELECTED WORK</h2>
       <div className="work-explore" aria-hidden="true">
         Explore projects <ChevronDown size={15} />
       </div>
@@ -82,7 +83,13 @@ function ProjectDetails({ active, select }: { active: number; select: (index: nu
         <p className="work-summary" key={item.description}>{item.description}</p>
         <p className="work-stack" key={item.title}>{item.stack.join(" · ")}</p>
         <div className="work-links">
-          <Link className="work-case" href={`/projects/${item.id}`}>Explore Project <ArrowUpRight size={14} aria-hidden/></Link>
+          <Link
+            className="work-case"
+            href={`/projects/${item.id}`}
+            onNavigate={() => history.replaceState(null, "", `/?project=${item.id}#work`)}
+          >
+            Explore Project <ArrowUpRight size={14} aria-hidden/>
+          </Link>
           {item.liveUrl && (
             <a href={item.liveUrl} target="_blank" rel="noopener noreferrer">
               Live Site <ArrowUpRight size={14} />
@@ -167,13 +174,14 @@ export function CinematicStage({
   stageRef,
   heroImageRef,
   requestRef,
+  onSection,
   enabled,
   onUnavailable,
 }: CinematicStageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const projectRef = useRef<HTMLDivElement>(null);
   const selectRef = useRef<((next: number) => void) | null>(null);
-  const { active, initialWork, selectProject } = useProjectSelection();
+  const { active, initialWork, selectProject, showAll } = useProjectSelection();
   const [showDetails, setShowDetails] = useState(false);
   const syncSelection = useRef<((next: number) => void) | null>(null);
 
@@ -239,9 +247,7 @@ export function CinematicStage({
         switchTo(next);
       }
     };
-    // A selection made below the stage only needs to cue the corresponding clip.
-    syncSelection.current = (next) => {
-      if (index === next && !pending) return;
+    const cueClip = (next: number) => {
       if (pending) pending.onloadeddata = pending.onerror = null;
       pending = undefined;
       fade?.kill();
@@ -256,12 +262,17 @@ export function CinematicStage({
         playClip(clips[index]);
       }
     };
+    // Do not interrupt the showcase's own crossfade when its selection propagates.
+    syncSelection.current = next => {
+      if (index !== next || pending) cueClip(next);
+    };
     let disposed = false;
     let video: HTMLVideoElement | null = null;
     let frames: HTMLImageElement[] | null = null;
     let laptop: HTMLImageElement | null = null;
     let ready = false;
     let forward = false;
+    let directWork = false;
     let failed = false;
     const motion = { progress: 0, blend: 0 };
     const background = getComputedStyle(stage).getPropertyValue("--color-charcoal").trim();
@@ -337,9 +348,20 @@ export function CinematicStage({
     };
 
     clips.forEach((clip) => clip.addEventListener("loadeddata", syncProject));
+    const sections = ["about", "skills", "contact"].map(id => document.getElementById(id)!);
+    const visibleSection = (): SectionId => {
+      const center = (window.innerHeight + (window.innerWidth < 768 ? 64 : 72)) / 2;
+      for (const section of sections) {
+        const { top, bottom } = section.getBoundingClientRect();
+        if (top <= center && bottom > center) return section.id as SectionId;
+      }
+      return canvas.dataset.transitionPhase === "LAPTOP" || forward ? "work" : "home";
+    };
+    const updateSection = () => onSection(visibleSection());
     const phase = (value: CinematicPhase) => {
       stage.dataset.cinematicPhase = canvas.dataset.transitionPhase = value;
       stage.inert = value !== "HERO";
+      updateSection();
       setShowDetails(value === "LAPTOP" && !!laptop);
       if (value === "LAPTOP" && laptop) {
         syncProject();
@@ -378,6 +400,14 @@ export function CinematicStage({
       }
     };
 
+    // Direct navigation seeks the same timeline, keeping reverse scrolling intact.
+    const seekStage = (work: boolean) => {
+      forward = work;
+      timeline.pause().progress(work ? 1 : 0, true);
+      if (work) render();
+      phase(work ? "LAPTOP" : "HERO");
+    };
+
     const prepare = async () => {
       const manifest = await loadAssetManifest();
       if (disposed) return;
@@ -405,13 +435,8 @@ export function CinematicStage({
       if (!video && !frames) throw new Error("No playable dive media");
       paint();
       ready = true;
-      if (initialWork !== undefined && laptop && !forward) {
-        // Seek to the finished composition while retaining the reverse timeline.
-        forward = true;
-        timeline.pause().progress(1, true);
-        render();
-        phase("LAPTOP");
-      } else if (forward) play();
+      if (directWork && laptop) seekStage(true);
+      else if (forward) play();
     };
     void prepare().catch(() => {
       if (disposed) return;
@@ -423,11 +448,12 @@ export function CinematicStage({
       if (failed) return onUnavailable();
       const next = direction === "forward";
       if (next === forward) return;
+      directWork = false;
       forward = next;
       if (ready) play();
     };
     const captures = (delta: number) => {
-      if (failed || window.scrollY > 0 || stage.querySelector('[role="dialog"]')) return false;
+      if (skippingWork || failed || window.scrollY > 0 || document.querySelector('[role="dialog"], dialog[open]')) return false;
       if (fade || pending || timeline.isActive()) return true;
       if (canvas.dataset.transitionPhase === "LAPTOP") {
         return delta < 0 || index < clips.length - 1;
@@ -446,7 +472,7 @@ export function CinematicStage({
     let last = -Infinity;
     let consumed = false;
     const onWheel = (event: WheelEvent) => {
-      if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      if (window.scrollY > 0 || event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
       // Require a quiet gap before accepting another same-direction trackpad burst.
       if (event.timeStamp - last > 200 || wheel * event.deltaY < 0) {
         wheel = 0;
@@ -490,16 +516,18 @@ export function CinematicStage({
     };
     // Direct anchor navigation can leave home without running the dive.
     const syncHomePosition = () => stage.toggleAttribute("data-away-from-home", window.scrollY > 0);
-    syncHomePosition();
     // Let both fixed layers travel with the page beyond the final project.
     let atTop = window.scrollY <= 0;
+    let skippingWork = false;
     const onScroll = () => {
       // Only enter stack mode when leaving the laptop, never on subsequent skills scrolls.
-      if (atTop && window.scrollY > 0 && canvas.dataset.transitionPhase === "LAPTOP") {
+      if (!skippingWork && atTop && window.scrollY > 0 && canvas.dataset.transitionPhase === "LAPTOP") {
         selectProject(index);
       }
       atTop = window.scrollY <= 0;
+      if (!atTop) skippingWork = false;
       syncHomePosition();
+      updateSection();
       const offset = window.scrollY > 0 ? `0 -${window.scrollY}px` : "";
       canvas.style.translate = project.style.translate = offset;
       if (canvas.dataset.transitionPhase !== "LAPTOP") return;
@@ -507,7 +535,45 @@ export function CinematicStage({
       if (window.scrollY >= canvas.clientHeight) clip.pause();
       else if (clip.paused) playClip(clip);
     };
+    const navigate = (id: SectionId, smooth: boolean) => {
+      // Cancel unfinished clip changes and the trackpad burst that started them.
+      consumed = swiped = false;
+      start = undefined;
+      wheel = 0;
+      if (pending || fade) cueClip(index);
+      directWork = id === "work";
+      skippingWork = id !== "home" && !directWork && window.scrollY === 0;
+      if (id === "skills") showAll();
+      if (id === "home" || directWork) {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        if (directWork && (failed || (ready && !laptop))) return onUnavailable();
+        if (!directWork || ready) seekStage(directWork);
+        else forward = true;
+      } else {
+        if (canvas.dataset.transitionPhase !== "LAPTOP") seekStage(false);
+        const target = document.getElementById(id)!;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "start", behavior: smooth && !reduced.matches ? "smooth" : "instant" });
+      }
+      onScroll();
+      onSection(id);
+    };
+
+    const followLink = (event: Event) => {
+      const id = (event as CustomEvent<SectionId>).detail;
+      const previous = visibleSection();
+      if (previous !== id && sectionFromHash() !== previous) history.replaceState(null, "", "#" + previous);
+      if (sectionFromHash() !== id) history.pushState(null, "", "#" + id);
+      navigate(id, true);
+    };
+    const followHistory = () => navigate(sectionFromHash() ?? "home", false);
+    window.addEventListener(sectionEvent, followLink);
+    window.addEventListener("hashchange", followHistory);
+    window.addEventListener("resize", updateSection);
     window.addEventListener("scroll", onScroll, { passive: true });
+    const destination = sectionFromHash() ?? (initialWork !== undefined ? "work" : undefined);
+    if (destination) navigate(destination, false);
+    else onScroll();
     requestRef.current = request;
     const observer = new ResizeObserver(paint);
     observer.observe(canvas);
@@ -521,6 +587,9 @@ export function CinematicStage({
       if (pending) pending.onloadeddata = pending.onerror = null;
       clips.forEach((clip) => clip.removeEventListener("loadeddata", syncProject));
       observer.disconnect();
+      window.removeEventListener(sectionEvent, followLink);
+      window.removeEventListener("hashchange", followHistory);
+      window.removeEventListener("resize", updateSection);
       window.removeEventListener("scroll", onScroll);
       stage.removeAttribute("data-away-from-home");
       canvas.style.translate = project.style.translate = "";
@@ -539,14 +608,14 @@ export function CinematicStage({
         video.load();
       }
     };
-  }, [enabled, heroImageRef, onUnavailable, requestRef, stageRef, selectProject, initialWork]);
+  }, [enabled, heroImageRef, onUnavailable, requestRef, stageRef, selectProject, initialWork, showAll, onSection]);
 
   useEffect(() => {
     syncSelection.current?.(active);
   }, [active, enabled, heroImageRef, onUnavailable, requestRef, stageRef]);
 
   return (
-    <>
+    <div id="work" className="pointer-events-none absolute inset-x-0 top-0 h-dvh">
       <canvas
         ref={canvasRef}
         aria-hidden="true"
@@ -562,11 +631,7 @@ export function CinematicStage({
           <ProjectVideo key={video} src={`/projects/${video}`} />
         ))}
       </div>
-      {/* The hero containing the canvas is inert while the laptop is active. */}
-      {showDetails && createPortal(
-        <ProjectDetails active={active} select={(next) => selectRef.current?.(next)} />,
-        document.body,
-      )}
-    </>
+      {showDetails && <ProjectDetails active={active} select={(next) => selectRef.current?.(next)} />}
+    </div>
   );
 }

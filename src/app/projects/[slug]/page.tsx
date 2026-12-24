@@ -1,3 +1,4 @@
+import { Navbar } from "@/components/navigation/Navbar";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ArrowRight } from "lucide-react";
@@ -27,13 +28,16 @@ export default async function ProjectPage({ params }: Props) {
   const number = (value: number) => String(value).padStart(2, "0");
 
   return (
-    <main className={styles.study}>
-      <nav aria-label="Project navigation">
+    <>
+      <Navbar activeId="work" projectSlug={slug}>
+        <nav aria-label="Project navigation" className="project-return">
         <Link href={`/work/${slug}`}><ArrowLeft size={17} aria-hidden/> Back to Work</Link>
         <span aria-label={`Project ${index + 1} of ${studies.length}`}>
           <strong>{number(index + 1)}</strong>/{number(studies.length)}
         </span>
-      </nav>
+        </nav>
+      </Navbar>
+    <main className={styles.study}>
       <header>
         <h1>{project.title}</h1>
         <p>{project.category}</p>
@@ -68,5 +72,6 @@ export default async function ProjectPage({ params }: Props) {
         </div>
       </footer>
     </main>
+    </>
   );
 }

@@ -36,9 +36,9 @@ export default function Portfolio({ initialWork }: { initialWork?: number }) {
       {/* Hero mounted underneath the preloader; entrance runs when preloader completes */}
       <ProjectProvider initialWork={initialWork}>
         <Hero isPreloaderComplete={isPreloaderDone} />
+        <AboutSection />
         <SkillsSection />
       </ProjectProvider>
-      <AboutSection />
       <ContactSection />
 
       {/* Development-only replay trigger */}

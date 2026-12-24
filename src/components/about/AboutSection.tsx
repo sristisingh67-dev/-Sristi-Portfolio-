@@ -134,10 +134,10 @@ export function AboutSection() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="about" className="about-section" aria-labelledby="about-title">
+    <section ref={sectionRef} id="about" tabIndex={-1} className="about-section" aria-labelledby="about-title">
       <div className="about-inner">
         <div className="about-kicker">
-          <h2 id="about-title">03 — ABOUT ME</h2>
+          <h2 id="about-title">02 — ABOUT ME</h2>
           <span>BEYOND THE SCREEN</span>
         </div>
         <div className="about-composition">

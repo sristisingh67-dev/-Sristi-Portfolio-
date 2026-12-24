@@ -20,8 +20,9 @@ export function ProjectProvider({ children, initialWork }: { children: ReactNode
     setAllSkills(false);
   }, []);
 
+  const showAll = useCallback(() => setAllSkills(true), []);
   return (
-    <ProjectContext.Provider value={{ initialWork, active, allSkills, selectProject, showAll: () => setAllSkills(true) }}>
+    <ProjectContext.Provider value={{ initialWork, active, allSkills, selectProject, showAll }}>
       {children}
     </ProjectContext.Provider>
   );

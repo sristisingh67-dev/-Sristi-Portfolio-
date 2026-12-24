@@ -112,37 +112,8 @@
 
 }
 
-.hero-nav-shell {
-  padding-inline: max(env(safe-area-inset-left), clamp(1.125rem, 3.2vw, 3.5rem));
-  padding-right: max(env(safe-area-inset-right), clamp(1.125rem, 3.2vw, 3.5rem));
-}
-
-.hero-nav-left,
-.hero-nav-right {
-  white-space: nowrap;
-}
-
 .hero-intro-position > div {
   max-width: min(440px, var(--hero-content-safe-width, 440px));
-}
-
-@media (max-width: 1199px) and (min-width: 1024px) {
-  .hero-nav-left {
-    gap: 0.55rem;
-  }
-
-  .hero-nav-shell > div:first-child {
-    gap: 0.65rem;
-  }
-
-  .hero-nav-right {
-    gap: 0.4rem;
-  }
-
-  .hero-talk-button {
-    padding-inline: 0.375rem;
-    font-size: 8px;
-  }
 }
 
 @media (max-width: 767px) {
