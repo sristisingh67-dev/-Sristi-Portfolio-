@@ -27,18 +27,19 @@ function tiltBoard(event: PointerEvent<HTMLDivElement>) {
   const bounds = board.getBoundingClientRect();
   const x = (event.clientX - bounds.left) / bounds.width - 0.5;
   const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-  board.style.setProperty("--tilt-x", `${-y * 5}deg`);
-  board.style.setProperty("--tilt-y", `${x * 5}deg`);
+  board.style.setProperty("--tilt-x", `${-y * 2.4}deg`);
+  board.style.setProperty("--tilt-y", `${x * 3}deg`);
 }
 
 function pressKey(event: MouseEvent<HTMLDivElement>) {
   if (!(event.target instanceof Element) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const face = event.target.closest("button:not([aria-disabled=true])")?.firstElementChild;
-  // Release from full travel even for a quick tap or Enter activation.
-  face?.animate([
-    { transform: "translateY(13%)", offset: 0 },
-    { transform: "translateY(13%)", offset: 0.2 },
-  ], { duration: 240, easing: "ease-out" });
+  if (!face) return;
+  // A quick tap or keyboard activation should still reach full travel.
+  face.animate([
+    { transform: "translateY(11%)", boxShadow: "var(--pressed-shadow)", offset: 0.16 },
+    { transform: "translateY(11%)", boxShadow: "var(--pressed-shadow)", offset: 0.32 },
+  ], { duration: 185, easing: "cubic-bezier(.32,0,.28,1)" });
 }
 
 function navigateKeys(event: KeyboardEvent<HTMLDivElement>) {
@@ -90,18 +91,6 @@ export function SkillsSection() {
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
-    if (!section || !filtered) return;
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.fromTo(".toolkit-key[data-lit] > span",
-        { filter: "brightness(0.55)" },
-        { filter: "brightness(1)", duration: 0.32, stagger: 0.035, clearProps: "filter" });
-    }, section);
-    return () => media.revert();
-  }, [active, allSkills, category, filtered]);
-
-  useLayoutEffect(() => {
-    const section = sectionRef.current;
     if (!section) return;
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
@@ -128,7 +117,7 @@ export function SkillsSection() {
           if (!choices.length) return;
           const face = gsap.utils.random(choices).firstElementChild;
           idle = gsap.to(face, {
-            "--idle-press": "9%", duration: 0.18, ease: "sine.inOut",
+            "--idle-press": "4%", duration: 0.22, ease: "sine.inOut",
             repeat: 1, yoyo: true, onComplete: scheduleIdle,
           });
         }, gsap.utils.random(5500, 9000));
@@ -145,16 +134,16 @@ export function SkillsSection() {
       });
       entrance
         .from(".toolkit-inner > .toolkit-label, .toolkit-inner > h2", {
-          opacity: 0, y: 18, duration: 0.6, stagger: 0.08,
+          opacity: 0, y: 12, duration: 0.44, stagger: 0.06,
         })
         .from(".toolkit-rise", {
-          opacity: 0, y: 48, rotationX: 14, transformPerspective: 1400, duration: 0.92,
-        }, 0.18)
+          opacity: 0, y: 20, duration: 0.58,
+        }, 0.08)
         .from(keys, {
-          opacity: 0, y: -14, duration: 0.42,
-          stagger: (i) => Math.floor(i / 7) * 0.09 + (i % 7) * 0.045,
-        }, 0.36)
-        .from(".toolkit-panel", { opacity: 0, y: 16, duration: 0.5 });
+          opacity: 0, y: -6, duration: 0.3,
+          stagger: (i) => Math.floor(i / 7) * 0.055 + (i % 7) * 0.018,
+        }, 0.14)
+        .from(".toolkit-panel", { opacity: 0, y: 10, duration: 0.4 }, 0.22);
 
       ScrollTrigger.create({
         trigger: section,
@@ -162,7 +151,8 @@ export function SkillsSection() {
         end: "bottom top",
         onToggle: (self) => {
           visible = self.isActive;
-          if (visible) entrance.play();
+          if (visible && !entered) entrance.play();
+          else if (!visible) entrance.pause();
           scheduleIdle();
         },
       });
@@ -269,6 +259,7 @@ export function SkillsSection() {
                   className="toolkit-key"
                   data-group={skills[i].category}
                   data-lit={filtered && item.enabled || undefined}
+                  style={{ "--key-delay": `${(Math.floor(i / 7) + i % 7) * 13}ms` } as React.CSSProperties}
                   aria-label={item.name}
                   title={item.name}
                   aria-disabled={!item.enabled}
@@ -299,7 +290,7 @@ export function SkillsSection() {
           </div>
           <div className="toolkit-panel">
             <div aria-live="polite" aria-atomic="true">
-              <div className="toolkit-detail" key={detail.description}>
+              <div className="toolkit-detail" key={allSkills ? detail.name : project.id + skill.name}>
                 <p className="toolkit-label">
                   {suggestion ? "Build idea" : skill.category}
                   <span>{number(suggestion ? idea + 1 : available.indexOf(skill) + 1)} / {number(suggestion ? buildIdeas.length : available.length)}</span>
@@ -308,11 +299,13 @@ export function SkillsSection() {
                 <p>{detail.description}</p>
                 {!suggestion && <>
                   <dl>
-                    <dt>{info.context ?? "Application"}</dt><dd>{info.application}</dd>
+                    <dt>{allSkills ? info.context ?? "Application" : project.title}</dt>
+                    <dd>{allSkills ? info.application : projectRoles[project.id][skill.name]}</dd>
                     <dt>Concepts</dt><dd>{info.concepts}</dd>
                   </dl>
                   {related.length > 0 && <div className="toolkit-related">
-                    {related.map(item => <Link key={item.id} href={`/projects/${item.id}`}>{item.title} ↗</Link>)}
+                    {allSkills ? related.map(item => <Link key={item.id} href={`/projects/${item.id}`}>{item.title} ↗</Link>)
+                      : <Link href={`/projects/${project.id}`}>Explore Project ↗</Link>}
                   </div>}
                 </>}
               </div>
