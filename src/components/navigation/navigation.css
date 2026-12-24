@@ -24,9 +24,9 @@
   gap: clamp(12px, 2vw, 32px);
   font: 500 var(--type-label)/1.4 var(--font-mono);
   text-transform: uppercase;
-  letter-spacing: .08em;
+  letter-spacing: var(--label-spacing);
 }
-.project-return a { display: flex; align-items: center; gap: 6px; min-height: 44px; font: 600 clamp(11px, .96vw, 14px)/1.4 var(--font-sans); letter-spacing: .035em; }
+.project-return a { display: flex; align-items: center; gap: 6px; min-height: 44px; font: 500 var(--type-control)/1.4 var(--font-sans); letter-spacing: .035em; }
 .project-return a:hover, .project-return strong { color: var(--color-champagne-gold); }
 .project-return strong { font-weight: 500; }
 .project-return span { color: var(--text-secondary); }

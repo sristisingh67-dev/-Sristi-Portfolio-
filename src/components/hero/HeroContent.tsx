@@ -22,7 +22,7 @@ export function HeroContent({
   return (
     <div className="max-w-[330px] sm:max-w-[400px] lg:max-w-[440px]">
       <div ref={introRef} className="opacity-0">
-        <h1 className="font-display text-[clamp(1.3rem,1.85vw,1.75rem)] leading-[1.22] font-semibold tracking-[-0.035em] text-off-white">
+        <h1 className="font-sans text-[clamp(1.3rem,1.85vw,1.75rem)] leading-[1.25] font-medium tracking-[-0.025em] text-off-white">
           I&apos;m Sristi Singh, an Electrical and Computer Engineering student.
         </h1>
         <p className="mt-2.5 text-[length:var(--type-body)] leading-[1.55] text-off-white/85">
@@ -40,7 +40,7 @@ export function HeroContent({
         <button
           type="button"
           onClick={handlePrimary}
-          className="group inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[3px] bg-champagne-gold px-4 font-sans font-semibold text-[length:var(--type-control)] tracking-[0.04em] text-deep-black uppercase transition-colors duration-300 hover:bg-warm-gold"
+          className="group inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-[3px] bg-champagne-gold px-4 font-sans font-semibold text-[length:var(--type-control)] tracking-[0.025em] text-deep-black uppercase transition-colors duration-300 hover:bg-warm-gold"
         >
           <span>View My Work</span>
           <ArrowUpRight
@@ -51,7 +51,7 @@ export function HeroContent({
 
         <a
           href="#contact" onClick={navigateSection}
-          className="inline-flex h-10 cursor-pointer items-center rounded-[3px] border border-champagne-gold/70 bg-deep-black/75 px-4 font-sans font-semibold text-[length:var(--type-control)] tracking-[0.04em] text-off-white uppercase transition-colors duration-300 hover:bg-charcoal hover:text-warm-gold"
+          className="inline-flex h-10 cursor-pointer items-center rounded-[3px] border border-champagne-gold/70 bg-deep-black/75 px-4 font-sans font-semibold text-[length:var(--type-control)] tracking-[0.025em] text-off-white uppercase transition-colors duration-300 hover:bg-charcoal hover:text-warm-gold"
         >
           Get In Touch
         </a>

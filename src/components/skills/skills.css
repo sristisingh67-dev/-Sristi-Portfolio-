@@ -26,8 +26,8 @@
 
 .toolkit h2 {
   margin: 6px 0 8px;
-  font: 600 clamp(36px, min(5.7vw, 7.8svh), 88px)/1.05 var(--font-display);
-  letter-spacing: -.05em;
+  font: 600 clamp(36px, min(5.7vw, 7.8svh), 76px)/1.05 var(--font-display);
+  letter-spacing: -.035em;
 }
 
 .toolkit h2 span { color: var(--color-champagne-gold); }
@@ -51,7 +51,7 @@
   border-radius: 5px;
   cursor: pointer;
   color: var(--text-body);
-  font: 600 clamp(12px, .94vw, 14px)/1.4 var(--font-sans);
+  font: 500 var(--type-control)/1.4 var(--font-sans);
   text-transform: uppercase;
   letter-spacing: .04em;
   transition: color 180ms, background-color 180ms;
@@ -72,7 +72,7 @@
 }
 .toolkit-filters button {
   color: var(--text-body);
-  font: 600 var(--type-control)/1.35 var(--font-sans);
+  font: 500 var(--type-control)/1.35 var(--font-sans);
   cursor: pointer;
   min-height: 36px;
 }
@@ -245,7 +245,7 @@
 
 .toolkit-panel .toolkit-label {
   justify-content: space-between;
-  letter-spacing: .09em;
+  letter-spacing: var(--label-spacing);
 }
 
 .toolkit-panel .toolkit-label span {
@@ -256,7 +256,7 @@
 .toolkit-panel h3 {
   margin: 12px 0 8px;
   font: 600 clamp(26px, 2.22vw, 36px)/1.1 var(--font-display);
-  letter-spacing: -.05em;
+  letter-spacing: -.035em;
 }
 
 .toolkit-panel h3 + p {
@@ -267,7 +267,7 @@
 
 .toolkit-panel dl {
   color: var(--text-body);
-  font: 400 clamp(14px, 1vw, 17px)/1.45 var(--font-sans);
+  font: 400 var(--type-body)/1.45 var(--font-sans);
 }
 .toolkit-panel dt {
   margin: 13px 0 3px;

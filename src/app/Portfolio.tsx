@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useLayoutEffect, useState } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -22,35 +22,39 @@ export default function Portfolio({ initialWork }: { initialWork?: number }) {
   const [isPreloaderDone, setIsPreloaderDone] = useState(initialWork !== undefined);
 
   useLayoutEffect(() => {
-    if (isPreloaderDone) {
-      // The shutters and scroll lock are gone. Measure before the stage reads the viewport.
-      ScrollTrigger.refresh();
-      return;
-    }
-
     const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
-    if (preloaderRunId !== 0 || initialWork !== undefined || location.pathname !== "/" ||
+    if (initialWork !== undefined || location.pathname !== "/" ||
         location.hash || entry?.type === "back_forward") return;
 
-    // A reload can restore the last scroll offset underneath the fixed preloader.
-    // Limit manual restoration to this entry while the intro owns scrolling.
+    // Chromium can restore once before hydration and again after pageshow.
+    // ScrollTrigger reapplies its cached mode on refresh, so set both together.
     const previous = history.scrollRestoration;
-    history.scrollRestoration = "manual";
-    let navigated = false;
-    const preserveHistory = () => { navigated = true; };
-    window.addEventListener("popstate", preserveHistory);
-    const revealHome = () => {
-      if (!navigated && !location.hash && location.pathname === "/" && window.scrollY !== 0) {
-        window.scrollTo({ top: 0, behavior: "instant" });
-      }
+    ScrollTrigger.clearScrollMemory("manual");
+    if (window.scrollY !== 0) window.scrollTo({ top: 0, behavior: "instant" });
+
+    let frame = 0;
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      window.removeEventListener("pageshow", afterShow);
+      window.removeEventListener("pagehide", release);
+      cancelAnimationFrame(frame);
+      ScrollTrigger.clearScrollMemory(previous);
     };
-    revealHome();
-    return () => {
-      window.removeEventListener("popstate", preserveHistory);
-      history.scrollRestoration = previous;
-      revealHome();
+    const afterShow = () => {
+      // The browser applies persisted state after pageshow listeners return.
+      frame = requestAnimationFrame(release);
     };
-  }, [initialWork, isPreloaderDone, preloaderRunId]);
+    if (document.readyState === "complete") afterShow();
+    else window.addEventListener("pageshow", afterShow, { once: true });
+    window.addEventListener("pagehide", release, { once: true });
+    return release;
+  }, [initialWork]);
+
+  useLayoutEffect(() => {
+    if (isPreloaderDone) ScrollTrigger.refresh();
+  }, [isPreloaderDone]);
 
   const handleReplay = () => {
     setIsPreloaderDone(false);
@@ -59,8 +63,9 @@ export default function Portfolio({ initialWork }: { initialWork?: number }) {
 
   return (
     <main className="relative min-h-[100svh] bg-deep-black text-off-white">
-      {(initialWork === undefined || preloaderRunId > 0) && <Preloader
+      {!isPreloaderDone && <Preloader
         key={preloaderRunId}
+        replay={preloaderRunId > 0}
         essentialImages={HERO_ESSENTIAL_IMAGES}
         onComplete={() => setIsPreloaderDone(true)}
       />}

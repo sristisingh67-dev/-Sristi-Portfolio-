@@ -22,10 +22,11 @@
 }
 .study a { min-height: 44px; gap: .7em; transition: color .18s; }
 .study a:hover, .study a:focus-visible, .study a svg, .study h2, .study header p { color: var(--gold); }
+.study :is(a, video):focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .study header { padding-top: clamp(18px, 3svh, 40px); }
 .study h1 {
   font: 700 clamp(48px, min(5.35vw, 9.2svh), 72px)/1.03 var(--font-display);
-  letter-spacing: -.05em;
+  letter-spacing: -.035em;
   color: var(--text-primary);
 }
 .study header p { margin-top: 1.2svh; letter-spacing: var(--label-spacing); }
@@ -33,7 +34,7 @@
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   align-items: center;
-  gap: min(3.6vw, 6svh);
+  gap: clamp(32px, 3.25vw, 62px);
   padding-block: clamp(18px, 3svh, 44px);
 }
 .presentation video {
@@ -41,30 +42,31 @@
   aspect-ratio: 16 / 9;
   object-fit: contain;
   background: var(--bg-surface);
-  outline: var(--rule);
+  outline: 1px solid color-mix(in srgb, var(--color-off-white) 19%, transparent);
   border-radius: 5px;
-  box-shadow: 0 10px 24px #0003;
+  box-shadow: 0 3px 8px #0004, 0 20px 42px -16px #0009;
 }
 .details {
   display: grid;
-  gap: clamp(14px, 1.9svh, 28px);
+  gap: clamp(16px, 2.25svh, 26px);
   font-size: clamp(15px, min(1.12vw, 2svh), 17px);
   line-height: 1.5;
-  color: var(--text-body);
+  color: color-mix(in srgb, var(--text-primary) 80%, var(--text-secondary));
 }
-.overview { color: var(--color-off-white); font-size: min(1.06em, 17px); letter-spacing: -.01em; }
+.overview { color: var(--color-off-white); font-size: min(1.06em, 17px); letter-spacing: normal; }
 .study h2 { margin-bottom: .5em; letter-spacing: var(--label-spacing); }
-.features li { display: flex; gap: .7em; }
+.features li { display: flex; gap: .65em; }
+.features li + li { margin-top: .12em; }
 .features li::before { content: "—"; color: var(--gold); }
 .stack { display: flex; flex-wrap: wrap; gap: 6px; }
 .stack li {
   background: var(--bg-surface);
   border-radius: 3px;
-  padding: .35em .72em;
+  padding: .35em .62em;
   font: 500 clamp(12px, .88vw, 14px)/1.35 var(--font-mono);
 }
 .study footer {
-  font: 600 var(--type-control)/1.4 var(--font-sans);
+  font: 500 var(--type-control)/1.4 var(--font-sans);
   letter-spacing: .035em;
   text-transform: uppercase;
   border-top: var(--rule);

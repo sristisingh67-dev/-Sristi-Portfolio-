@@ -22,8 +22,8 @@ export const ScrollIndicator = React.forwardRef<HTMLButtonElement, ScrollIndicat
           SCROLL INTO THE WORK
         </span>
         <div className="flex flex-col items-center">
-          <div className="h-6 w-[1px] overflow-hidden bg-white/15">
-            <div className="h-full w-full animate-[bounce_2.2s_infinite] bg-champagne-gold" />
+          <div className="h-6 w-[1px] overflow-hidden bg-white/25">
+            <div className="hero-scroll-line h-full w-full bg-champagne-gold" />
           </div>
           <ArrowDown
             className="-mt-1 h-3 w-3 text-champagne-gold"

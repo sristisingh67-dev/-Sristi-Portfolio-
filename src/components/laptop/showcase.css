@@ -1,9 +1,9 @@
 .project-showcase {
   --gold: var(--color-champagne-gold);
-  --muted: var(--text-secondary);
+  --muted: var(--text-body);
   --edge: clamp(12px, 3vw, 64px);
   /* The base ends 35.3% of the scaled image height below its center. */
-  --clearance: calc(50dvh - min(27vw, 42.2dvh));
+  --clearance: var(--work-room, calc(50dvh - min(27vw, 42.2dvh)));
   position: absolute;
   inset: 0 0 auto;
   height: 100dvh;
@@ -18,12 +18,12 @@
 .work-explore {
   position: absolute;
   text-transform: uppercase;
-  letter-spacing: .13em;
+  letter-spacing: var(--label-spacing);
   color: var(--gold);
 }
 
 .project-showcase h2 {
-  top: min(5dvh, calc(25dvh - min(14.7vw, 22.8dvh)));
+  top: min(5dvh, max(16px, calc(var(--clearance) * .34)));
   left: 50%;
   transform: translate(-50%, -50%);
   white-space: nowrap;
@@ -61,8 +61,16 @@
   pointer-events: auto;
   cursor: pointer;
   outline-offset: 2px;
-  transition: color 200ms;
+  transition: color 200ms, opacity 200ms, translate 180ms ease-out;
 }
+
+.project-showcase :is(button, a):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.project-showcase button:disabled { opacity: .32; cursor: default; }
+.project-showcase button:enabled:active, .work-links .work-case:active { translate: 0 1px; }
 
 .project-showcase button {
   display: grid;
@@ -79,15 +87,17 @@
   aspect-ratio: 1;
   border: 1px solid transparent;
   border-radius: 50%;
-  transition: border-color 300ms;
+  transition: border-color 240ms, background-color 240ms, color 240ms;
 }
 
+.project-showcase button:hover span { border-color: var(--border-strong); }
 .project-showcase button[aria-current] span {
   border-color: var(--gold);
-  color: var(--gold);
+  background: var(--gold);
+  color: var(--bg-primary);
 }
 
-.project-showcase button:hover,
+.project-showcase button:enabled:hover,
 .work-links a:hover,
 .work-links svg {
   color: var(--gold);
@@ -114,10 +124,11 @@
   color: var(--gold);
 }
 
+.work-count,
 .work-identity,
 .work-summary,
 .work-stack {
-  animation: work-enter 300ms ease-out;
+  animation: work-enter 420ms cubic-bezier(.22, .61, .36, 1);
 }
 
 .work-identity h3 {
@@ -137,8 +148,9 @@
 
 .work-summary {
   color: var(--text-body);
-  font: 400 clamp(12px, 1.02vw, 16px)/1.4 var(--font-sans);
+  font: 400 clamp(12px, 1.1vw, 17px)/1.35 var(--font-sans);
 }
+.work-stack { font: 500 clamp(12px, .96vw, 14px)/1.4 var(--font-sans); }
 .work-links { font: 600 var(--type-control)/1.35 var(--font-sans); }
 
 .work-links,
@@ -173,6 +185,7 @@
     gap: 0;
   }
   .project-showcase button span { width: 30px; }
+  .project-showcase button > svg { rotate: -90deg; }
   .project-showcase h2 { top: calc(50dvh - 29.5vw - 65px); }
   .work-footer {
     grid-template-columns: 1fr auto;
@@ -251,17 +264,34 @@
 .work-links .work-case {
   grid-column: 1 / -1;
   justify-content: space-between;
-  border-bottom: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--gold);
   color: var(--gold);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: .035em;
 }
-.work-links .work-case:hover { color: var(--text-primary); }
+.work-links .work-case:is(:hover, :focus-visible) { color: var(--color-warm-gold); }
+.work-case svg { transition: translate 220ms ease-out; }
+.work-case:is(:hover, :focus-visible) svg { translate: 2px -2px; }
+@media (aspect-ratio > 6/5) and (min-height: 601px) {
+  .work-footer { gap: clamp(14px, 1.65vw, 36px); }
+  .work-links a { min-height: min(34px, var(--clearance) * .43); }
+}
 @media (aspect-ratio < 9/10) {
   .work-links a { min-height: 34px; }
+}
+@media (aspect-ratio < 9/10) and (max-height: 650px) {
+  .work-footer { row-gap: 3px; }
+  .work-links a { min-height: 28px; }
 }
 @media (max-height: 460px) and (aspect-ratio > 6/5) {
   .work-links { display: flex; gap: 1vw; }
   .work-links a { min-height: 7dvh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-showcase, .project-showcase * {
+    animation: none;
+    transition: none;
+  }
 }

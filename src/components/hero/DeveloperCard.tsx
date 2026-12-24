@@ -14,7 +14,6 @@ interface CardPosition {
   y: number;
   strapLength: number;
   scale: number;
-  revealClip: number;
   visible: boolean;
 }
 
@@ -23,7 +22,6 @@ const INITIAL_POSITION: CardPosition = {
   y: 0,
   strapLength: 44,
   scale: 0.6,
-  revealClip: 100,
   visible: false,
 };
 
@@ -34,7 +32,6 @@ export function DeveloperCard({
 }: DeveloperCardProps) {
   const assemblyRef = useRef<HTMLDivElement>(null);
   const pendulumRef = useRef<HTMLDivElement>(null);
-  const strapRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const hasDropped = useRef(false);
   const pointerSwingRef = useRef<((value: number) => void) | null>(null);
@@ -98,10 +95,6 @@ export function DeveloperCard({
     );
     // The strap is scaled with the card assembly, so convert its viewport drop distance to local units.
     const strapLength = Math.max(0, Math.min(desiredDrop, maximumDrop)) / scale;
-    const revealClip = Math.max(
-      0,
-      Math.min(100, (minimumDrop / Math.max(cardHeight, 1)) * 100)
-    );
     const fitsViewportX = pivotX - cardWidth / 2 >= 12 && pivotX + cardWidth / 2 <= stageRect.width - 12;
     const clearsHead = !Number.isFinite(hairRight) || pivotX - 11 * scale > hairRight + 10;
     const cardTop = pivotY + strapLength * scale + connectorHeight;
@@ -121,7 +114,6 @@ export function DeveloperCard({
       y: pivotY,
       strapLength,
       scale,
-      revealClip,
       visible,
     };
 
@@ -131,7 +123,6 @@ export function DeveloperCard({
         Math.abs(current.x - next.x) < 0.5 &&
         Math.abs(current.y - next.y) < 0.5 &&
         Math.abs(current.strapLength - next.strapLength) < 0.5 &&
-        Math.abs(current.revealClip - next.revealClip) < 0.5 &&
         Math.abs(current.scale - next.scale) < 0.005
       ) return current;
       return next;
@@ -167,11 +158,10 @@ export function DeveloperCard({
   }, [anchorRef, measurePosition]);
 
   useLayoutEffect(() => {
-    const strap = strapRef.current;
     const pendulum = pendulumRef.current;
     const card = cardRef.current;
     if (!isDropped) hasDropped.current = false;
-    if (!strap || !pendulum || !card || !position.visible || !isDropped) return;
+    if (!pendulum || !card || !position.visible || !isDropped) return;
 
     // The DOM owns the resting state. GSAP only overrides it during the drop.
     if (prefersReducedMotion) {
@@ -179,11 +169,30 @@ export function DeveloperCard({
       return;
     }
     isSettledRef.current = false;
-    const swing = gsap.quickTo(pendulum, "rotation", { duration: 0.9, ease: "power2.out" });
-    pointerSwingRef.current = swing;
+    // Small-angle damped pendulum. Measure to the badge's centre of mass
+    // in local coordinates so responsive scaling doesn't change its period.
+    const length = card.offsetTop + card.offsetHeight / 2;
+    const damping = 1.55;
+    const frequency = Math.sqrt(12400 / length - damping ** 2);
+    const duration = 3.2;
+    const release = (progress: number) => {
+      const t = progress * duration;
+      const phase = frequency * t;
+      return 1 - Math.exp(-damping * t) *
+        (Math.cos(phase) + damping / frequency * Math.sin(phase));
+    };
+    const swing = gsap.quickTo(pendulum, "rotation", { duration: 0.32, ease: "sine.out" });
+    const relax = gsap.quickTo(pendulum, "rotation", { duration, ease: release });
+    pointerSwingRef.current = (angle) => {
+      if (angle === 0) {
+        swing.tween.pause();
+        relax(0);
+      } else {
+        relax.tween.pause();
+        swing(angle);
+      }
+    };
     const settle = () => {
-      strap.style.height = `${position.strapLength}px`;
-      card.style.removeProperty("clip-path");
       gsap.set(pendulum, { rotation: 0 });
       hasDropped.current = true;
       isSettledRef.current = true;
@@ -191,6 +200,7 @@ export function DeveloperCard({
 
     const cleanupSwing = () => {
       swing.tween.kill();
+      relax.tween.kill();
       gsap.set(pendulum, { clearProps: "transform" });
       isSettledRef.current = false;
       pointerSwingRef.current = null;
@@ -201,32 +211,23 @@ export function DeveloperCard({
     }
 
     const amplitude = position.scale <= 0.5 ? 2.2 : position.scale <= 0.6 ? 2.8 : 3.4;
-    const timeline = gsap.timeline({ onComplete: settle, onInterrupt: settle });
-    // Preserve the original drop at the end of the navbar entrance (1s from readiness).
+    const travel = (card.offsetTop + card.offsetHeight) * position.scale;
+    const timeline = gsap.timeline({ onComplete: settle });
+    // Keep the strap taut and let the connector and card descend together.
     timeline
-      .fromTo(strap, { height: 0 }, {
-        height: position.strapLength,
-        duration: 1,
-        ease: "power2.inOut",
+      .fromTo(pendulum, { y: -travel - 4, rotation: 0 }, {
+        y: 0,
+        rotation: -amplitude,
+        duration: 0.78,
+        ease: "power1.inOut",
       }, 1)
-      .fromTo(card, { clipPath: `inset(${position.revealClip}% 0px 0px 0px)` }, {
-        clipPath: "inset(0% 0px 0px 0px)",
-        duration: 1,
-        ease: "power2.inOut",
-      }, "<")
-      .to(pendulum, { rotation: -1.1, duration: 1, ease: "power2.out" }, "<")
-      .to(pendulum, { rotation: amplitude, duration: 0.45, ease: "power1.out" })
-      .to(pendulum, { rotation: -amplitude * 0.66, duration: 0.65, ease: "power1.out" })
-      .to(pendulum, { rotation: amplitude * 0.38, duration: 0.65, ease: "power1.out" })
-      .to(pendulum, { rotation: -amplitude * 0.2, duration: 0.65, ease: "power1.out" })
-      .to(pendulum, { rotation: 0, duration: 0.6, ease: "power1.out" });
+      .to(pendulum, { rotation: 0, duration, ease: release });
 
     return () => {
-      timeline.eventCallback("onInterrupt", null);
       timeline.revert();
       cleanupSwing();
     };
-  }, [isDropped, position.revealClip, position.scale, position.strapLength, position.visible, prefersReducedMotion]);
+  }, [isDropped, position.scale, position.strapLength, position.visible, prefersReducedMotion]);
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!isSettledRef.current || prefersReducedMotion || !pointerSwingRef.current) return;
@@ -256,7 +257,6 @@ export function DeveloperCard({
           style={{ transform: `scale(${position.scale})` }}
         >
           <div
-            ref={strapRef}
             style={{ height: position.strapLength }}
             className="hero-hanging-lanyard lanyard-strap relative w-[22px] shrink-0 overflow-hidden rounded-b-[2px]"
           >
@@ -277,7 +277,7 @@ export function DeveloperCard({
             ref={cardRef}
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
-            className="hero-id-card pointer-events-auto relative -mt-px w-[176px] rounded-[6px] border border-black/10 bg-off-white p-2.5 text-deep-black shadow-[0_16px_32px_-14px_rgba(0,0,0,0.65),0_2px_6px_rgba(0,0,0,0.35)]"
+            className="hero-id-card pointer-events-auto relative -mt-px w-[176px] rounded-[6px] border border-black/10 bg-off-white p-2.5 text-deep-black"
           >
             <div className="mx-auto mb-1.5 h-1.5 w-8 rounded-full bg-deep-black/15 shadow-inner" />
             <div className="flex items-center justify-between border-b border-deep-black/12 pb-1.5">

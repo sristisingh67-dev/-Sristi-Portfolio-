@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useLayoutEffect, useSyncExternalStore, useRef, useState } from "react";
 import gsap from "gsap";
 import {
   ArrowDownToLine,
@@ -81,383 +81,194 @@ function getStatusMessage(percent: number): string {
 }
 
 export interface PreloaderProps {
+  replay?: boolean;
   onComplete?: () => void;
   essentialImages?: string[];
 }
 
-export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
+const INTRO_KEY = "portfolio:intro-seen";
+const MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeMotion(update: () => void) {
+  const media = window.matchMedia(MOTION_QUERY);
+  media.addEventListener("change", update);
+  return () => media.removeEventListener("change", update);
+}
+
+function preferShortIntro() {
+  if (window.matchMedia(MOTION_QUERY).matches) return true;
+  if (location.hash || performance.getEntriesByType("navigation").some(
+    entry => (entry as PerformanceNavigationTiming).type === "back_forward"
+  )) return true;
+  try {
+    return sessionStorage.getItem(INTRO_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function Preloader({ onComplete, essentialImages, replay }: PreloaderProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const topBarRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
-  const supportingRef = useRef<HTMLParagraphElement>(null);
   const panelsContainerRef = useRef<HTMLDivElement>(null);
   const bottomBarRef = useRef<HTMLDivElement>(null);
-  const progressBarRef = useRef<HTMLDivElement>(null);
   const shutterLayerRef = useRef<HTMLDivElement>(null);
-
-  const masterTimelineRef = useRef<gsap.core.Timeline | null>(null);
-  const mountTimeRef = useRef<number>(0);
-  const hasStartedExitRef = useRef<boolean>(false);
   const onCompleteRef = useRef(onComplete);
-
-  useEffect(() => {
+  useLayoutEffect(() => {
     onCompleteRef.current = onComplete;
   }, [onComplete]);
 
-  // Independent State 1: Essential assets readiness (never falsified)
-  const { loadedCount, totalCount, isAssetsReady } = useAssetLoader({
+  const { loadedCount, totalCount, assetProgress, isAssetsReady, usedFallback } = useAssetLoader({
     essentialImages,
-    maxWaitMs: 9500,
-    perAssetTimeoutMs: 3000,
+    maxWaitMs: 4200,
+    perAssetTimeoutMs: 4000,
   });
+  const shortIntro = useSyncExternalStore(
+    subscribeMotion,
+    replay ? () => window.matchMedia(MOTION_QUERY).matches : preferShortIntro,
+    () => false
+  );
+  const [skipped, setSkipped] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [sequence, setSequence] = useState(0);
+  const simplified = skipped || shortIntro;
 
-  // Independent State 2 & 3: Cinematic intro completion & Exit animation completion
-  const [cinematicIntroComplete, setCinematicIntroComplete] = useState<boolean>(false);
-  const [exitComplete, setExitComplete] = useState<boolean>(false);
-
-  // Visual presentation state (-1 = all panels collapsed during 1s-2s entrance)
-  const [activeIndex, setActiveIndex] = useState<number>(-1);
-  const [progress, setProgress] = useState<number>(0);
-  const [isSkipped, setIsSkipped] = useState<boolean>(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(false);
-
-  // Detect prefers-reduced-motion
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setPrefersReducedMotion(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const previous = [html.style.overflow, body.style.overflow];
+    html.style.overflow = body.style.overflow = "hidden";
+    return () => {
+      [html.style.overflow, body.style.overflow] = previous;
+    };
   }, []);
 
-  // Lock background scrolling while preloader is active
-  useEffect(() => {
-    if (exitComplete) return;
-
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    const prevBodyOverflow = document.body.style.overflow;
-
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.documentElement.style.overflow = prevHtmlOverflow;
-      document.body.style.overflow = prevBodyOverflow;
-    };
-  }, [exitComplete]);
-
-  // Master 8.0s Intro + Accordion GSAP Timeline (0.0s -> 8.0s)
-  // Followed by 0.3s ready illumination + 0.7s shutter exit = ~9.0s total
-  useEffect(() => {
-    if (exitComplete || isSkipped) return;
-    const root = rootRef.current;
-    if (!root) return;
-
-    mountTimeRef.current = performance.now();
-
-    if (prefersReducedMotion) {
-      const initTimer = window.setTimeout(() => {
-        setActiveIndex(0);
-        setProgress(95);
-      }, 20);
-      const completeTimer = window.setTimeout(() => {
-        setCinematicIntroComplete(true);
-      }, 1000);
-      return () => {
-        window.clearTimeout(initTimer);
-        window.clearTimeout(completeTimer);
-      };
-    }
-
+  useLayoutEffect(() => {
+    if (simplified) return;
     const ctx = gsap.context(() => {
-      const panelEls = gsap.utils.toArray<HTMLElement>("[data-accordion-panel]");
-      const progressProxy = { value: 0 };
-
-      const masterTl = gsap.timeline({
-        onComplete: () => {
-          setCinematicIntroComplete(true);
-          if (process.env.NODE_ENV === "development") {
-            console.info(
-              `[Preloader] Intro timeline complete | masterTl.duration=${masterTl.duration().toFixed(2)}s | elapsed=${(performance.now() - mountTimeRef.current).toFixed(0)}ms`
-            );
-          }
-        },
-      });
-
-      masterTl.timeScale(1);
-      masterTimelineRef.current = masterTl;
-
-      // 0.0s - 1.0s: Slowly reveal branding, heading, supporting text, and loading bar
-      masterTl.fromTo(
-        [topBarRef.current, headingRef.current, bottomBarRef.current],
-        { opacity: 0, y: 14 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.84,
-          stagger: 0.08,
-          ease: "power3.out",
-        },
-        0
-      );
-
-      // 1.0s - 2.0s: Reveal all six metallic accordion panels with staggered movement
-      masterTl.fromTo(
-        panelEls,
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          stagger: 0.08,
-          ease: "power3.out",
-        },
-        1.0
-      );
-
-      // 1.0s - 8.0s: Gradual loading percentage & segmented bar sweep (0% -> 99%)
-      masterTl.to(
-        progressProxy,
-        {
-          value: 99,
-          duration: 7.0,
-          ease: "power1.inOut",
-          onUpdate: () => {
-            setProgress(Math.round(progressProxy.value));
-          },
-        },
-        1.0
-      );
-
-      // 2.0s - 8.0s: Sequential panel expansion (1.0s per panel: ~0.35s expand + ~0.65s hold)
-      CATEGORIES.forEach((_, idx) => {
-        const positionSec = 2.0 + idx * 1.0;
-        masterTl.call(
-          () => {
-            setActiveIndex(idx);
-            const targetSweep = panelEls[idx]?.querySelector(".metallic-sweep");
-            if (targetSweep) {
-              gsap.fromTo(
-                targetSweep,
-                { xPercent: -120, opacity: 0.85 },
-                {
-                  xPercent: 130,
-                  opacity: 0,
-                  duration: 1.15,
-                  ease: "power2.inOut",
-                  overwrite: "auto",
-                }
-              );
-            }
-          },
-          [],
-          positionSec
-        );
-      });
-
-      // Anchor master timeline end explicitly at 8.0s
-      masterTl.to({}, { duration: 0.01 }, 7.99);
-    }, root);
-
-    return () => {
-      masterTimelineRef.current = null;
-      ctx.revert();
-    };
-  }, [exitComplete, isSkipped, prefersReducedMotion]);
-
-  const handleSkipIntro = () => {
-    if (hasStartedExitRef.current || exitComplete) return;
-    masterTimelineRef.current?.kill();
-    setProgress(100);
-    setIsSkipped(true);
-  };
-
-  // Exit Gate: Wait until BOTH cinematicIntroComplete AND isAssetsReady (or explicit skip)
-  const shouldStartExit = isSkipped || (cinematicIntroComplete && isAssetsReady);
-
-  useEffect(() => {
-    if (!shouldStartExit || hasStartedExitRef.current || exitComplete) return;
-
-    hasStartedExitRef.current = true;
-
-    const root = rootRef.current;
-    if (!root) return;
-
-    const finishPreloader = () => {
-      document.documentElement.style.overflow = "";
-      document.body.style.overflow = "";
-      if (process.env.NODE_ENV === "development") {
-        const totalMs = performance.now() - mountTimeRef.current;
-        console.info(
-          `[Preloader] Removed from DOM | totalElapsed=${totalMs.toFixed(0)}ms (${(totalMs / 1000).toFixed(2)}s) | skipped=${isSkipped} | reducedMotion=${prefersReducedMotion}`
-        );
-      }
-      setExitComplete(true);
-      onCompleteRef.current?.();
-    };
-
-    if (prefersReducedMotion) {
-      const ctx = gsap.context(() => {
-        gsap.to(root, {
-          opacity: 0,
-          duration: 0.45,
-          ease: "power2.out",
-          onComplete: finishPreloader,
-        });
-      }, root);
-      return () => ctx.revert();
-    }
-
-    const ctx = gsap.context(() => {
-      const shutters = gsap.utils.toArray<HTMLElement>("[data-shutter-blade]");
-      const exitTl = gsap.timeline({
-        onComplete: finishPreloader,
-      });
-
-      exitTl.timeScale(1);
-
-      // 8.0s - 8.3s (0.3s): Display 100% & EXPERIENCE READY, briefly illuminate bar
-      const holdStep = isSkipped ? 0.08 : 0.15;
-      exitTl
-        .to(
-          progressBarRef.current,
-          {
-            filter: "brightness(1.3)",
-            duration: holdStep,
+      const panels = gsap.utils.toArray<HTMLElement>("[data-accordion-panel]");
+      const clock = { percent: 0 };
+      const intro = gsap.timeline();
+      // One shared position keeps the incoming and outgoing edges in sync.
+      intro.set(panelsContainerRef.current, { "--step": 0 });
+      intro.fromTo([headingRef.current, bottomBarRef.current], { opacity: 0, y: 8 }, {
+        opacity: 1, y: 0, duration: 0.35, stagger: 0.05, ease: "power2.out",
+      }, 0);
+      // Keep the entrance independent of the responsive CSS track translation.
+      intro.fromTo(panels, { opacity: 0, "--lift": "16px" }, {
+        opacity: 1, "--lift": "0px", duration: 0.42, stagger: 0.028, ease: "power3.out",
+      }, 0.06);
+      panels.forEach((panel, index) => {
+        const start = 0.15 + index * 0.46;
+        if (index > 0) {
+          intro.to(panelsContainerRef.current, {
+            "--step": index,
+            duration: 0.34,
             ease: "power2.inOut",
-          },
-          0
-        )
-        .to(
-          progressBarRef.current,
-          {
-            filter: "brightness(1)",
-            duration: holdStep,
-            ease: "power2.inOut",
-          },
-          holdStep
-        );
-
-      // 8.3s - 9.0s (0.7s): Cinematic shutter transition revealing homepage
-      const shutterStart = holdStep * 2;
-
-      exitTl.to(
-        [
-          supportingRef.current,
-          topBarRef.current,
-          bottomBarRef.current,
-          headingRef.current,
-        ],
-        {
-          opacity: 0,
-          y: -8,
-          duration: 0.22,
-          stagger: 0.015,
-          ease: "power2.inOut",
-        },
-        shutterStart
-      );
-
-      exitTl.set(shutterLayerRef.current, { autoAlpha: 1 }, shutterStart + 0.04);
-      exitTl.fromTo(
-        shutters,
-        { scaleY: 0.35, opacity: 0 },
-        {
-          scaleY: 1,
-          opacity: 1,
-          duration: 0.2,
-          stagger: 0.012,
-          ease: "power3.inOut",
-        },
-        shutterStart + 0.04
-      );
-
-      exitTl.set(panelsContainerRef.current, { opacity: 0 }, shutterStart + 0.22);
-
-      exitTl.to(
-        shutters,
-        {
-          yPercent: -105,
-          duration: 0.42,
-          stagger: { each: 0.025, from: "center" },
-          ease: "power3.inOut",
-        },
-        shutterStart + 0.22
-      );
-
-      exitTl.to(
-        root,
-        {
-          autoAlpha: 0,
-          duration: 0.1,
-          ease: "none",
-        },
-        shutterStart + 0.6
-      );
-    }, root);
-
+          }, start);
+        }
+        intro.call(() => setActiveIndex(index), [], start);
+        intro.fromTo(panel.querySelector(".metallic-sweep"),
+          { xPercent: -100 }, { xPercent: 100, duration: 0.48, ease: "sine.inOut" },
+          start);
+      });
+      intro.to(clock, {
+        percent: 100, duration: 2.98, ease: "none",
+        onUpdate: () => setSequence(Math.floor(clock.percent)),
+      }, 0);
+    }, rootRef);
     return () => ctx.revert();
-  }, [shouldStartExit, exitComplete, isSkipped, prefersReducedMotion]);
+  }, [simplified]);
 
-  const displayProgress = shouldStartExit ? 100 : progress;
+  const canExit = (isAssetsReady || usedFallback) && (simplified || sequence === 100);
+  const isComplete = canExit && isAssetsReady;
+  // Pace cached loads with the accordion. Outstanding assets cap the sweep.
+  const displayProgress = isComplete ? 100 : simplified ? assetProgress
+    : Math.min(sequence, 34 + Math.floor(assetProgress * 0.65));
+  const activeSegments = Math.floor(displayProgress * SEGMENT_COUNT / 100);
 
-  const activeSegments = useMemo(() => {
-    return Math.round((displayProgress / 100) * SEGMENT_COUNT);
-  }, [displayProgress]);
+  useLayoutEffect(() => {
+    if (!canExit) return;
+    const root = rootRef.current;
+    const ctx = gsap.context(() => {
+      const exit = gsap.timeline({
+        onComplete: () => {
+          try {
+            sessionStorage.setItem(INTRO_KEY, "1");
+          } catch {
+            // Storage may be disabled. Never block the hero.
+          }
+          onCompleteRef.current?.();
+        },
+      });
+      if (!simplified) {
+        exit.to([topBarRef.current, headingRef.current, bottomBarRef.current], {
+          opacity: 0, y: -4, duration: 0.24, ease: "sine.inOut",
+        }, 0.12);
+        exit.to(panelsContainerRef.current, {
+          opacity: 0, y: -8, duration: 0.32, ease: "sine.inOut",
+        }, 0.24);
+        exit.set(shutterLayerRef.current, { autoAlpha: 1 }, 0.21);
+        exit.fromTo("[data-shutter-blade]", { scaleY: 0.72, opacity: 0 },
+          { scaleY: 1, opacity: 0.72, duration: 0.26, stagger: 0.009, ease: "sine.inOut" }, 0.21);
+        exit.to("[data-shutter-blade]", {
+          yPercent: -102, duration: 0.37, stagger: { each: 0.016, from: "center" },
+          ease: "sine.inOut",
+        }, 0.45);
+      }
+      exit.to(root, { opacity: 0, duration: simplified ? 0.16 : 0.47, ease: "sine.inOut" },
+        simplified ? 0 : 0.4);
+    }, rootRef);
+    return () => ctx.revert();
+  }, [canExit, simplified]);
 
   const formattedPercent = String(displayProgress).padStart(2, "0");
   const formattedAssetsReady = `${String(loadedCount).padStart(2, "0")} / ${String(totalCount).padStart(2, "0")}`;
   const statusMessage = getStatusMessage(displayProgress);
-  const isComplete = shouldStartExit;
-
-  if (exitComplete) {
-    return null;
-  }
-
   return (
     <div
       ref={rootRef}
-      role="status"
-      aria-live="polite"
+      role="region"
+      data-simplified={simplified}
       aria-label="Portfolio preloader"
-      className="fixed inset-0 z-[var(--z-preloader)] flex flex-col justify-between overflow-hidden bg-deep-black px-5 py-5 text-off-white select-none sm:px-8 sm:py-7 md:px-12 md:py-9"
+      className="intro-stage fixed inset-0 z-[var(--z-preloader)] flex flex-col justify-between overflow-y-auto bg-deep-black px-5 py-5 text-off-white select-none sm:px-8 sm:py-7 md:px-12 md:py-9"
     >
       {/* 1. Top Branding + Subtle Skip Intro */}
       <header
         ref={topBarRef}
-        className="relative z-10 flex items-center justify-between opacity-0"
+        className="relative z-10 flex min-h-10 items-center justify-between"
       >
         <div className="font-display text-base font-semibold tracking-tight text-off-white sm:text-lg">
           SS<span className="text-champagne-gold">.</span>
         </div>
         <div className="flex items-center gap-4 sm:gap-6">
-          {!isComplete && (
+          <div className={simplified || canExit ? "invisible" : undefined}>
             <button
               type="button"
-              onClick={handleSkipIntro}
+              onClick={() => setSkipped(true)}
               aria-label="Skip preloader intro"
-              className="cursor-pointer font-sans text-[length:var(--type-control)] font-semibold tracking-[0.04em] text-metallic-grey uppercase transition-colors hover:text-warm-gold focus-visible:outline focus-visible:outline-1 focus-visible:outline-champagne-gold"
+              className="cursor-pointer font-sans text-[length:var(--type-control)] min-h-10 font-medium tracking-[0.01em] text-metallic-grey transition-colors hover:text-warm-gold focus-visible:outline focus-visible:outline-1 focus-visible:outline-champagne-gold"
             >
-              SKIP INTRO
+              Skip intro ↗
             </button>
-          )}
-          <div className="font-mono text-[clamp(10px,0.84vw,12px)] tracking-[0.09em] text-metallic-grey uppercase">
+          </div>
+          <div className="font-mono text-[clamp(11px,0.85vw,12px)] tracking-[0.035em] text-metallic-grey uppercase">
             PORTFOLIO / 2026
           </div>
         </div>
       </header>
 
       {/* 2 & 3. Center Composition: Heading + Metallic Accordion Panels */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center justify-center py-4 md:py-6">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1160px] flex-1 flex-col items-center justify-center py-4 md:py-6">
         {/* Centred Heading & Supporting Text */}
-        <div ref={headingRef} className="mb-5 text-center opacity-0 md:mb-7">
+        <div ref={headingRef} className="intro-heading mb-5 text-center md:mb-7">
           {isComplete ? (
-            <h1 className="font-display text-lg font-medium tracking-[0.055em] text-warm-gold uppercase sm:text-xl md:text-2xl">
+            <h1 className="font-display text-[clamp(20px,2.3vw,36px)] leading-tight font-medium tracking-tight text-warm-gold uppercase">
               EXPERIENCE READY
             </h1>
           ) : (
-            <h1 className="font-display text-lg font-medium tracking-tight text-off-white sm:text-xl md:text-2xl">
+            <h1 className="font-display text-[clamp(20px,2.3vw,36px)] leading-tight font-medium tracking-tight text-off-white">
               <span className="text-metallic-grey line-through decoration-champagne-gold/70 decoration-[1.5px]">
                 Loading.
               </span>{" "}
@@ -465,9 +276,7 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
             </h1>
           )}
 
-          <p
-            ref={supportingRef}
-            className="mt-1.5 font-sans text-xs tracking-wide text-metallic-grey sm:text-sm"
+          <p className="mt-1.5 font-sans text-[clamp(14px,1vw,16px)] text-metallic-grey"
           >
             Preparing your digital experience.
           </p>
@@ -476,7 +285,8 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
         {/* Six Horizontal Metallic Accordion Panels (Desktop/Tablet) / Compact Stack (Mobile) */}
         <div
           ref={panelsContainerRef}
-          className="flex h-[340px] w-full flex-col gap-2 md:h-[290px] md:flex-row md:gap-2.5 lg:h-[330px] lg:gap-3"
+          style={{ "--rest": activeIndex } as React.CSSProperties}
+          className="intro-panels flex w-full flex-col md:flex-row"
         >
           {CATEGORIES.map((category, idx) => {
             const isActive = activeIndex === idx;
@@ -486,52 +296,42 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
               <div
                 key={category.index}
                 data-accordion-panel
+                style={{ "--index": idx } as React.CSSProperties}
                 data-active={isActive ? "true" : "false"}
-                className={cn(
-                  "metallic-panel opacity-0 transition-[flex-grow] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
-                  "flex min-h-0 min-w-0",
-                  isActive
-                    ? "flex-[4.2] md:flex-[5.4]"
-                    : "flex-[1] md:flex-[0.75]"
-                )}
+                className="metallic-panel flex min-h-0 min-w-0"
               >
                 {/* Animated specular light sweep */}
                 <div className="metallic-sweep" aria-hidden="true" />
 
                 {/* Expanded Panel Content */}
                 <div
-                  className={cn(
-                    "absolute inset-0 flex flex-col justify-between p-4 sm:p-5 md:p-6 lg:p-7",
-                    "transition-opacity",
-                    isActive
-                      ? "opacity-100 delay-150 duration-300"
-                      : "pointer-events-none opacity-0 duration-100"
-                  )}
+                  aria-hidden={!isActive}
+                  className="panel-copy absolute inset-0 flex flex-col justify-between"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-[4px] border border-champagne-gold/30 bg-charcoal/60 text-warm-gold">
-                        <Icon className="h-4 w-4 stroke-[1.6]" aria-hidden="true" />
+                      <span className="flex items-center text-warm-gold">
+                        <Icon className="size-5 stroke-[1.6]" aria-hidden="true" />
                       </span>
-                      <span className="font-mono text-[11px] tracking-[0.09em] text-champagne-gold">
+                      <span className="font-mono text-[11px] tracking-[0.035em] text-champagne-gold">
                         {category.index}
                       </span>
                     </div>
-                    <span className="hidden font-mono text-[clamp(10px,0.84vw,12px)] tracking-[0.09em] text-metallic-grey uppercase sm:inline-block">
+                    <span className="hidden font-mono text-[clamp(11px,0.85vw,12px)] tracking-[0.035em] text-metallic-grey uppercase sm:inline-block">
                       {category.statusTag}
                     </span>
                   </div>
 
                   <div className="max-w-md">
-                    <h2 className="font-display text-[clamp(20px,1.8vw,28px)] leading-[1.15] font-medium tracking-[-0.015em] text-off-white">
+                    <h2 className="font-display text-[clamp(25px,3.1vw,46px)] leading-[1.15] font-medium tracking-[-0.015em] text-off-white">
                       {category.title}
                     </h2>
-                    <p className="mt-1.5 text-[clamp(13px,1.06vw,16px)] leading-[1.5] text-metallic-grey">
+                    <p className="mt-1 text-[clamp(14px,1.1vw,17px)] leading-[1.4] text-off-white/75">
                       {category.description}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-white/[0.06] pt-2.5 font-mono text-[clamp(10px,0.84vw,12px)] tracking-[0.09em] text-metallic-grey uppercase">
+                  <div className="flex items-center justify-between border-t border-white/[0.06] pt-2.5 font-mono text-[clamp(11px,0.85vw,12px)] tracking-[0.035em] text-metallic-grey uppercase">
                     <span>SECTOR // {category.index}</span>
                     <span className="text-champagne-gold">ACTIVE</span>
                   </div>
@@ -540,20 +340,20 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
                 {/* Collapsed Panel Content — Mobile horizontal bar */}
                 <div
                   className={cn(
-                    "relative z-10 flex w-full items-center justify-between px-4 md:hidden",
-                    "transition-opacity duration-200",
+                    "panel-rail relative z-10 flex w-full items-center justify-between px-4 md:hidden",
+                    "transition-opacity duration-100",
                     isActive ? "pointer-events-none opacity-0" : "opacity-100"
                   )}
                 >
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-[clamp(10px,0.84vw,12px)] tracking-[0.09em] text-metallic-grey">
+                    <span className="font-mono text-[clamp(11px,0.85vw,12px)] tracking-[0.035em] text-metallic-grey">
                       {category.index}
                     </span>
                     <Icon
                       className="h-3.5 w-3.5 text-metallic-grey stroke-[1.6]"
                       aria-hidden="true"
                     />
-                    <span className="font-sans text-xs font-normal tracking-wide text-off-white/80">
+                    <span className="font-sans text-sm font-medium tracking-normal text-off-white/80">
                       {category.title}
                     </span>
                   </div>
@@ -563,16 +363,16 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
                 {/* Collapsed Panel Content — Desktop/Tablet vertical rotated label */}
                 <div
                   className={cn(
-                    "relative z-10 hidden h-full w-full flex-col items-center justify-between py-5 md:flex",
-                    "transition-opacity duration-200",
+                    "panel-rail relative z-10 hidden h-full w-full flex-col items-center justify-between py-5 md:flex",
+                    "transition-opacity duration-100",
                     isActive ? "pointer-events-none opacity-0" : "opacity-100"
                   )}
                 >
-                  <span className="font-mono text-[clamp(10px,0.84vw,12px)] tracking-[0.09em] text-metallic-grey">
+                  <span className="font-mono text-[clamp(11px,0.85vw,12px)] tracking-[0.035em] text-metallic-grey">
                     {category.index}
                   </span>
 
-                  <span className="vertical-panel-label font-sans text-xs font-normal tracking-[0.09em] text-off-white/75 uppercase">
+                  <span className="vertical-panel-label font-sans text-[clamp(14px,1.1vw,17px)] font-medium tracking-normal text-off-white/80">
                     {category.title}
                   </span>
 
@@ -590,22 +390,19 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
       {/* 4. Bottom Asset-Loading Interface (No waves/fabric — clean segmented system) */}
       <footer
         ref={bottomBarRef}
-        className="relative z-10 mx-auto w-full max-w-[1280px] opacity-0"
+        className="relative z-10 mx-auto w-full max-w-[1160px]"
       >
         {/* Status + Large Right-Aligned Percentage */}
         <div className="mb-3 flex items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2 font-mono text-[clamp(10px,0.84vw,12px)] tracking-[0.09em] text-champagne-gold uppercase">
+            <div className="flex items-center gap-2 font-mono text-[clamp(11px,0.85vw,12px)] tracking-[0.035em] text-champagne-gold uppercase">
               <ArrowDownToLine
-                className={cn(
-                  "h-3.5 w-3.5 stroke-[1.8]",
-                  !isComplete && !prefersReducedMotion && "animate-bounce"
-                )}
+                className="size-3.5 stroke-[1.6]"
                 aria-hidden="true"
               />
               <span>INITIALISING EXPERIENCE</span>
             </div>
-            <p className="font-sans font-normal text-xs text-off-white/85 sm:text-sm">
+            <p className="font-sans font-normal text-sm text-off-white/85">
               {statusMessage}
             </p>
           </div>
@@ -618,35 +415,20 @@ export function Preloader({ onComplete, essentialImages }: PreloaderProps) {
 
         {/* 40-Segment Horizontal Progress Bar */}
         <div
-          ref={progressBarRef}
+          aria-label="Loading experience"
           role="progressbar"
           aria-valuenow={displayProgress}
           aria-valuemin={0}
           aria-valuemax={100}
           className="grid w-full grid-cols-40 gap-[2px] sm:gap-[3px]"
         >
-          {Array.from({ length: SEGMENT_COUNT }).map((_, i) => {
-            const isCompleted = i < activeSegments;
-            const isCurrent = i === activeSegments - 1 && displayProgress > 0 && displayProgress < 100;
-
-            return (
-              <div
-                key={i}
-                className={cn(
-                  "h-2.5 rounded-[1px] transition-colors duration-200 sm:h-3",
-                  isCurrent
-                    ? "segment-active bg-warm-gold"
-                    : isCompleted
-                      ? "bg-champagne-gold"
-                      : "bg-charcoal"
-                )}
-              />
-            );
-          })}
+          {Array.from({ length: SEGMENT_COUNT }, (_, i) => (
+            <div key={i} className="intro-segment" data-lit={i < activeSegments} />
+          ))}
         </div>
 
         {/* Technical Loading Metadata */}
-        <div className="mt-2.5 flex items-center justify-between font-mono text-[clamp(10px,0.84vw,12px)] tracking-[0.09em] text-metallic-grey uppercase">
+        <div className="mt-2.5 flex items-center justify-between font-mono text-[clamp(11px,0.85vw,12px)] tracking-[0.035em] text-metallic-grey uppercase">
           <span>ASSETS READY: {formattedAssetsReady}</span>
           <span className={cn(isComplete && "text-warm-gold")}>
             {isComplete ? "COMPLETE" : "PLEASE WAIT..."}

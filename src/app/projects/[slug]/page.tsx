@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ArrowRight } from "lucide-react";
 import { studies, studyParams } from "@/data/caseStudies";
+import { ProjectRecording } from "./ProjectRecording";
 import styles from "./study.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -43,17 +44,16 @@ export default async function ProjectPage({ params }: Props) {
         <p>{project.category}</p>
       </header>
       <div className={styles.presentation}>
-        <video key={slug} controls muted playsInline preload="metadata"
-          src={`/projects/${project.video}#t=0.1`} aria-label={project.title + " interface walkthrough"}/>
+        <ProjectRecording key={slug} file={project.video} title={project.title} />
         <div className={styles.details}>
           <p className={styles.overview}>{project.description}</p>
           <section>
-            <h2>Key features</h2>
-            <ul className={styles.features}>{project.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
-          </section>
-          <section>
             <h2>My contribution</h2>
             <p>{project.contribution}</p>
+          </section>
+          <section>
+            <h2>Key features</h2>
+            <ul className={styles.features}>{project.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
           </section>
           <section>
             <h2>Technology stack</h2>

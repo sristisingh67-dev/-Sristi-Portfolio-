@@ -46,7 +46,7 @@ export function Navbar({ visible = true, activeId, projectSlug, children, talkBu
         aria-current={isActive ? "location" : undefined}
         onClick={handleNavClick}
         className={cn(
-          "group relative py-1 font-sans text-[clamp(12px,0.94vw,14px)] font-medium tracking-[0.055em] uppercase transition-colors duration-300",
+          "group relative py-1 font-sans text-[clamp(12px,0.94vw,14px)] font-medium tracking-[0.04em] uppercase transition-colors duration-300",
           isActive
             ? "text-champagne-gold"
             : "text-off-white/75 hover:text-off-white"

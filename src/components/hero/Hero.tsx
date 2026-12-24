@@ -243,15 +243,7 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
           className="absolute inset-0 h-full w-full object-cover object-[64%_18%] opacity-75 md:object-center"
         />
 
-        {/* Subtle editorial scrims for left-side text legibility without obscuring face */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-deep-black/85 via-deep-black/25 to-deep-black/35 md:bg-gradient-to-r md:from-deep-black/70 md:via-deep-black/15 md:to-transparent"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-deep-black/90 via-deep-black/45 to-transparent"
-        />
+        <div aria-hidden="true" className="hero-shading pointer-events-none absolute inset-0" />
       </div>
 
       {/* Layer 2: Oversized Ghost Wordmark */}

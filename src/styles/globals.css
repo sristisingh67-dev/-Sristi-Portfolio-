@@ -32,7 +32,7 @@
   --type-body: clamp(15px, 1.12vw, 17px);
   --type-control: clamp(13px, .96vw, 14px);
   --type-label: clamp(11px, .82vw, 12px);
-  --label-spacing: .085em;
+  --label-spacing: .06em;
 
   /* Layout & Spacing */
   --container-max: 1440px;

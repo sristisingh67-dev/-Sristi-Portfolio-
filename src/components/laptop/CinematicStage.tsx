@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { sectionEvent, sectionFromHash, type SectionId } from "@/components/navigation/sections";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronUp } from "lucide-react";
 import "./showcase.css";
 import projects from "../../../public/projects/projects.json";
 import { useProjectSelection } from "@/components/ProjectSelection";
@@ -34,6 +34,36 @@ const LAPTOP_SRC = "/assets/laptop/laptop-only.png";
 
 // Inner display, excluding the webcam and hinge, in laptop-only.png pixels.
 const screen = { x: 392 / 1671, y: 143 / 941, width: 890 / 1671, height: 511 / 941 };
+const baseY = 0.853;
+
+// Paint in the still's coordinate system, leaving the display and silver body clear.
+function lightBackdrop(ctx: CanvasRenderingContext2D, background: string) {
+  const vertical = ctx.createLinearGradient(0, 0, 0, 1);
+  vertical.addColorStop(0, background);
+  vertical.addColorStop(0.115, "transparent");
+  vertical.addColorStop(baseY, "transparent");
+  vertical.addColorStop(0.925, "#19191bdc");
+  vertical.addColorStop(1, background);
+  ctx.fillStyle = vertical;
+  ctx.fillRect(0, 0, 1, 1);
+
+  const sides = ctx.createLinearGradient(0, 0, 1, 0);
+  sides.addColorStop(0, background);
+  sides.addColorStop(0.17, "transparent");
+  sides.addColorStop(0.83, "transparent");
+  sides.addColorStop(1, background);
+  ctx.fillStyle = sides;
+  ctx.fillRect(0, 0, 1, 1);
+
+  ctx.translate(0.5, baseY + 0.024);
+  ctx.scale(0.36, 0.023);
+  const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  shadow.addColorStop(0, "#0c0c0d96");
+  shadow.addColorStop(0.65, "#0c0c0d4d");
+  shadow.addColorStop(1, "transparent");
+  ctx.fillStyle = shadow;
+  ctx.fillRect(-1, -1, 2, 2);
+}
 
 function ProjectVideo({ src }: { src: string }) {
   return (
@@ -60,6 +90,8 @@ function ProjectDetails({ active, select }: { active: number; select: (index: nu
         Explore projects <ChevronDown size={15} />
       </div>
       <nav aria-label="Choose project">
+        <button type="button" aria-label="Previous project" disabled={active === 0}
+          onClick={() => select(active - 1)}><ChevronUp size={16} aria-hidden /></button>
         {projects.map(({ title, video }, i) => (
           <button
             key={video}
@@ -71,9 +103,11 @@ function ProjectDetails({ active, select }: { active: number; select: (index: nu
             <span>{numberLabel(i + 1)}</span>
           </button>
         ))}
+        <button type="button" aria-label="Next project" disabled={active === projects.length - 1}
+          onClick={() => select(active + 1)}><ChevronDown size={16} aria-hidden /></button>
       </nav>
       <div className="work-footer" aria-live="polite" aria-atomic="true">
-        <div className="work-count">
+        <div className="work-count" key={item.id}>
           <strong>{numberLabel(active + 1)}</strong> / {numberLabel(projects.length)}
         </div>
         <div className="work-identity" key={item.video}>
@@ -203,11 +237,19 @@ export function CinematicStage({
       clip.style.zIndex = "0";
     });
     const playClip = (clip: HTMLVideoElement) => {
+      if (document.hidden || window.scrollY >= canvas.clientHeight ||
+          canvas.dataset.transitionPhase !== "LAPTOP" || clip !== clips[index]) return;
       clip.playbackRate = 2;
       void clip.play().catch(() => {
         // Reversing the dive can interrupt a pending play request.
       });
     };
+    const syncPlayback = () => {
+      const clip = clips[index];
+      if (document.hidden || window.scrollY >= canvas.clientHeight) clip.pause();
+      else if (clip.paused) playClip(clip);
+    };
+    document.addEventListener("visibilitychange", syncPlayback);
     const switchTo = (next: number) => {
       const outgoing = clips[index];
       const incoming = clips[next];
@@ -222,12 +264,17 @@ export function CinematicStage({
         selectProject(index);
         playClip(incoming);
         syncProject();
+        if (reduced.matches) {
+          incoming.style.opacity = "1";
+          outgoing.style.opacity = "0";
+          return;
+        }
         // Blend over an opaque paused frame so the screen never dims mid-fade.
         incoming.style.zIndex = "1";
         fade = gsap.to(incoming, {
           opacity: 1,
-          duration: 0.5,
-          ease: "power1.inOut",
+          duration: 0.42,
+          ease: "sine.inOut",
           onComplete: () => {
             outgoing.style.opacity = "0";
             incoming.style.zIndex = "0";
@@ -322,9 +369,14 @@ export function CinematicStage({
       const y = (height - dh) * (start.y + (0.5 - start.y) * ease);
       ctx.drawImage(source, x, y, dw, dh);
       if (laptop && motion.blend > 0) {
+        ctx.save();
         ctx.globalAlpha = motion.blend;
         ctx.drawImage(laptop, x, y, dw, dh);
-        ctx.globalAlpha = 1;
+        ctx.translate(x, y);
+        ctx.scale(dw, dh);
+        lightBackdrop(ctx, background);
+        ctx.restore();
+        canvas.parentElement?.style.setProperty("--work-room", `${height - y - dh * baseY}px`);
         Object.assign(project.style, {
           left: `${x + dw * screen.x}px`,
           top: `${y + dh * screen.y}px`,
@@ -364,6 +416,7 @@ export function CinematicStage({
       updateSection();
       setShowDetails(value === "LAPTOP" && !!laptop);
       if (value === "LAPTOP" && laptop) {
+        selectProject(index);
         syncProject();
         playClip(clips[index]);
       } else {
@@ -507,6 +560,12 @@ export function CinematicStage({
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || (e.target instanceof HTMLElement &&
         e.target.closest("input, textarea, select, [contenteditable]"))) return;
+      if (canvas.dataset.transitionPhase === "LAPTOP" && window.scrollY === 0 &&
+          (e.key === "ArrowRight" || e.key === "ArrowLeft") && !document.querySelector('dialog[open], [role="dialog"]')) {
+        const next = index + (e.key === "ArrowRight" ? 1 : -1);
+        if (!e.repeat && clips[next]) selectRef.current?.(next);
+        return;
+      }
       const down = ["ArrowDown", "PageDown"].includes(e.key);
       if (!down && !["ArrowUp", "PageUp", "Escape"].includes(e.key)) return;
       const delta = down ? 1 : -1;
@@ -531,9 +590,7 @@ export function CinematicStage({
       const offset = window.scrollY > 0 ? `0 -${window.scrollY}px` : "";
       canvas.style.translate = project.style.translate = offset;
       if (canvas.dataset.transitionPhase !== "LAPTOP") return;
-      const clip = clips[index];
-      if (window.scrollY >= canvas.clientHeight) clip.pause();
-      else if (clip.paused) playClip(clip);
+      syncPlayback();
     };
     const navigate = (id: SectionId, smooth: boolean) => {
       // Cancel unfinished clip changes and the trackpad burst that started them.
@@ -543,7 +600,7 @@ export function CinematicStage({
       if (pending || fade) cueClip(index);
       directWork = id === "work";
       skippingWork = id !== "home" && !directWork && window.scrollY === 0;
-      if (id === "skills") showAll();
+      if (id === "skills" && canvas.dataset.transitionPhase !== "LAPTOP") showAll();
       if (id === "home" || directWork) {
         window.scrollTo({ top: 0, behavior: "instant" });
         if (directWork && (failed || (ready && !laptop))) return onUnavailable();
@@ -583,6 +640,7 @@ export function CinematicStage({
     window.addEventListener("keydown", onKey);
     return () => {
       disposed = true;
+      document.removeEventListener("visibilitychange", syncPlayback);
       fade?.kill();
       if (pending) pending.onloadeddata = pending.onerror = null;
       clips.forEach((clip) => clip.removeEventListener("loadeddata", syncProject));
@@ -612,6 +670,12 @@ export function CinematicStage({
 
   useEffect(() => {
     syncSelection.current?.(active);
+    if (!enabled) return;
+    const url = new URL(location.href);
+    const slug = projects[active].id;
+    if (url.searchParams.has("project")) url.searchParams.set("project", slug);
+    if (url.pathname.startsWith("/work/")) url.pathname = `/work/${slug}`;
+    if (url.href !== location.href) history.replaceState(null, "", url);
   }, [active, enabled, heroImageRef, onUnavailable, requestRef, stageRef]);
 
   return (

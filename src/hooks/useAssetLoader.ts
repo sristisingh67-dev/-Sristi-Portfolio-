@@ -53,30 +53,27 @@ export function useAssetLoader(options: UseAssetLoaderOptions = {}): AssetLoader
     const settled = new Set<string>();
     const cleanups: Array<() => void> = [];
 
-    const markSettled = (key: string) => {
+    let loaded = 0;
+    const markSettled = (key: string, success: boolean) => {
       if (isCancelled || settled.has(key)) return;
       settled.add(key);
-
-      const nextCount = settled.size;
-      const nextProgress = Math.round((nextCount / totalCount) * 100);
-      const ready = nextCount >= totalCount;
-
-      setState((prev) => ({
-        loadedCount: nextCount,
+      if (success) loaded++;
+      setState({
+        loadedCount: loaded,
         totalCount,
-        assetProgress: Math.max(prev.assetProgress, nextProgress),
-        isAssetsReady: prev.isAssetsReady || ready,
-        usedFallback: prev.usedFallback,
-      }));
+        assetProgress: Math.round(loaded / totalCount * 100),
+        isAssetsReady: loaded === totalCount,
+        usedFallback: settled.size === totalCount && loaded < totalCount,
+      });
     };
 
     // 1. Track webfont readiness
     if (typeof document !== "undefined" && document.fonts?.ready) {
       document.fonts.ready
-        .then(() => markSettled("fonts"))
-        .catch(() => markSettled("fonts"));
+        .then(() => markSettled("fonts", true))
+        .catch(() => markSettled("fonts", false));
     } else {
-      markSettled("fonts");
+      markSettled("fonts", true);
     }
 
     // 2. Track essential initial images (never blocks on 404 or slow networks)
@@ -85,16 +82,19 @@ export function useAssetLoader(options: UseAssetLoaderOptions = {}): AssetLoader
       const img = new window.Image();
 
       const assetTimer = window.setTimeout(() => {
-        markSettled(key);
+        markSettled(key, false);
       }, perAssetTimeoutMs);
 
-      const finish = () => {
+      const finish = (success: boolean) => {
         window.clearTimeout(assetTimer);
-        markSettled(key);
+        markSettled(key, success);
       };
 
-      img.onload = finish;
-      img.onerror = finish;
+      img.onload = () => {
+        if (img.decode) img.decode().then(() => finish(true), () => finish(false));
+        else finish(img.naturalWidth > 0);
+      };
+      img.onerror = () => finish(false);
       img.src = src;
 
       cleanups.push(() => {
@@ -106,14 +106,9 @@ export function useAssetLoader(options: UseAssetLoaderOptions = {}): AssetLoader
 
     // 3. Global safety fallback timeout
     const safetyTimer = window.setTimeout(() => {
-      if (isCancelled) return;
-      setState({
-        loadedCount: totalCount,
-        totalCount,
-        assetProgress: 100,
-        isAssetsReady: true,
-        usedFallback: settled.size < totalCount,
-      });
+      if (isCancelled || settled.size === totalCount) return;
+      isCancelled = true;
+      setState(previous => ({ ...previous, usedFallback: true }));
     }, maxWaitMs);
 
     return () => {
