@@ -1,5 +1,6 @@
 "use client";
 
+import { profile } from "@/data/profile";
 import React from "react";
 import { navigateSection } from "../navigation/sections";
 import { ArrowUpRight } from "lucide-react";
@@ -23,12 +24,10 @@ export function HeroContent({
     <div className="max-w-[330px] sm:max-w-[400px] lg:max-w-[440px]">
       <div ref={introRef} className="opacity-0">
         <h1 className="font-sans text-[clamp(1.3rem,1.85vw,1.75rem)] leading-[1.25] font-medium tracking-[-0.025em] text-off-white">
-          I&apos;m Sristi Singh, an Electrical and Computer Engineering student.
+          I&apos;m {profile.name}, an {profile.degree} student at {profile.institution}.
         </h1>
         <p className="mt-2.5 text-[length:var(--type-body)] leading-[1.55] text-off-white/85">
-          Exploring software development, artificial intelligence and digital
-          design, I build experiences at the intersection of technology and
-          creativity.
+          I build interactive event websites with React and study machine learning with Python, including clustering and image classification.
         </p>
       </div>
 

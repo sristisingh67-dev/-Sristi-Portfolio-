@@ -3,8 +3,8 @@ import { Bodies, Body, Composite, Engine, Sleeping } from "matter-js";
 import { parts, type Part, type Assembly } from "./circuit";
 
 const dimensions: Record<Part, [number,number]> = {
-  Resistor: [86,22], LED: [35,54], Switch: [62,52],
-  Capacitor: [36,55], Transistor: [40,53], "Integrated circuit": [69,47], Inductor: [70,32],
+  Resistor: [88,22], LED: [40,59], Switch: [68,57],
+  Capacitor: [38,59], Transistor: [42,57], "Integrated circuit": [71,50], Inductor: [89,30],
 };
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo,v));
 
@@ -12,6 +12,7 @@ export function usePhysics(stage: RefObject<HTMLDivElement | null>, board: Assem
   const bodies = useRef(new Map<Part, Body>());
   const simulation = useRef<Engine | null>(null);
   const pause = useRef<(value: boolean) => void>(() => {});
+  const resume = useRef(() => {});
   const held = useRef<Part | null>(null);
 
   useEffect(() => {
@@ -19,6 +20,7 @@ export function usePhysics(stage: RefObject<HTMLDivElement | null>, board: Assem
     const engine = Engine.create({ enableSleeping: true });
     simulation.current = engine;
     const world = engine.world;
+    engine.gravity.scale = .0011;
     const wall = { isStatic: true };
     Composite.add(world, [
       Bodies.rectangle(325, 177, 750, 60, wall),
@@ -30,18 +32,23 @@ export function usePhysics(stage: RefObject<HTMLDivElement | null>, board: Assem
     const elements = parts.map((name,i) => {
       const [w,h] = dimensions[name];
       const body = Bodies.rectangle(51+i*91, reduced ? 88 : 50+(i%3)*10, w,h, {
-        chamfer: { radius: name === "LED" ? 14 : 5 },
-        friction: .55, restitution: .38, frictionAir: .014,
+        chamfer: { radius: name === "LED" ? 9 : 4 },
+        friction: .68, frictionStatic: 1, restitution: .09, frictionAir: .018,
+        density: name === "Switch" || name === "Inductor" ? .0017 : .001, sleepThreshold: 30,
       });
       Body.setAngle(body, (i%2 ? 1 : -1)*.13);
-      if (!reduced) Body.setAngularVelocity(body, (i%2 ? 1 : -1)*.034);
+      if (!reduced) Body.setAngularVelocity(body, (i%2 ? 1 : -1)*.012);
       map.set(name,body);
       return { name, body, el: root.querySelector<HTMLElement>(`[data-part="${name}"]`)! };
     });
-    let frame = 0, last = 0, active = false;
+    let frame = 0, last = 0, elapsed = 0, active = false;
     function tick(now: number) {
       if (!active) return;
-      if (!reduced) Engine.update(engine, clamp(now-last, 1, 1000/60));
+      elapsed += clamp(now-last, 0, 50);
+      while (!reduced && elapsed >= 1000/60) {
+        Engine.update(engine, 1000/60);
+        elapsed -= 1000/60;
+      }
       last = now;
       for (const {name,body,el} of elements) {
         if (held.current === name || el.hidden) continue;
@@ -53,22 +60,27 @@ export function usePhysics(stage: RefObject<HTMLDivElement | null>, board: Assem
         el.style.top = (360+body.position.y)/5.1+"%";
         el.style.transform = `translate(-50%,-50%) rotate(${body.angle}rad)`;
       }
-      frame = requestAnimationFrame(tick);
+      if (!reduced && elements.some(({body,el}) => !el.hidden && !body.isSleeping && !body.isStatic)) {
+        frame = requestAnimationFrame(tick);
+      }
     }
     let visible = false, blocked = false;
     function schedule() {
-      active = visible && !blocked;
+      active = visible && !blocked && !document.hidden;
       cancelAnimationFrame(frame);
       last = performance.now();
       if (active) frame = requestAnimationFrame(tick);
     }
+    resume.current = schedule;
     pause.current = value => { blocked = value; schedule(); };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       schedule();
     });
-    observer.observe(root.closest("section") ?? root);
+    observer.observe(root);
+    document.addEventListener("visibilitychange",schedule);
     return () => {
+      document.removeEventListener("visibilitychange",schedule);
       observer.disconnect();
       cancelAnimationFrame(frame);
       map.clear();
@@ -82,7 +94,7 @@ export function usePhysics(stage: RefObject<HTMLDivElement | null>, board: Assem
   }, [paused,reduced]);
 
   useEffect(() => {
-    // Bodies keep their last tray position when detached.
+    // Return detached parts above the tray floor.
     for (const [name,body] of bodies.current) {
       const mounted = Object.values(board).some(item => item.part === name);
       const world = simulation.current!.world;
@@ -90,15 +102,24 @@ export function usePhysics(stage: RefObject<HTMLDivElement | null>, board: Assem
       if (mounted && present) {
         Composite.remove(world,body);
       } else if (!mounted && !present) {
+        Body.setAngle(body,0);
+        const home = 51+parts.indexOf(name)*91;
+        // Prefer a clear drop above the tray when other parts have moved.
+        const x = reduced ? home : parts.map((_,i) => 51+i*91)
+          .sort((a,b) => Math.abs(a-home)-Math.abs(b-home))
+          .find(cx => world.bodies.every(other => other.isStatic ||
+            other.bounds.min.y > 72 || other.bounds.max.x < cx-45 || other.bounds.min.x > cx+45)) ?? home;
+        Body.setPosition(body,{x,y:reduced ? 88 : 40});
         Composite.add(world,body);
         Sleeping.set(body,false);
         Body.setAngularVelocity(body,0);
         Body.setVelocity(body,{x:0,y:0});
       }
     }
+    resume.current();
   }, [board,reduced]);
 
-  return { bodies, held };
+  return { bodies, held, resume };
 }
 
 

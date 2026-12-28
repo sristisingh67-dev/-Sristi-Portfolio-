@@ -291,13 +291,13 @@ export function DeveloperCard({
               </div>
               <div className="min-w-0">
                 <p className="font-display text-[13px] font-semibold tracking-tight text-deep-black">Sristi Singh</p>
-                <p className="mt-0.5 text-[10px] leading-tight text-deep-black/70">Creative Development</p>
+                <p className="mt-0.5 text-[10px] leading-tight text-deep-black/70">Engineering Student</p>
               </div>
             </div>
             <div className="mt-2 space-y-1 border-t border-deep-black/10 pt-1.5 text-[9px]">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-mono tracking-[0.1em] text-deep-black/55 uppercase">Focus</span>
-                <span className="font-medium text-deep-black">Creative Development</span>
+                <span className="font-medium text-deep-black">Frontend Development</span>
               </div>
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-mono tracking-[0.1em] text-deep-black/55 uppercase">Stack</span>
@@ -307,7 +307,7 @@ export function DeveloperCard({
             <div className="mt-2 flex items-center justify-between border-t border-deep-black/10 pt-1.5">
               <div className="flex items-center gap-1">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-champagne-gold ring-2 ring-champagne-gold/30" />
-                <span className="font-mono text-[8px] font-medium tracking-[0.02em] text-deep-black/85">Open to Opportunities</span>
+                <span className="font-mono text-[8px] font-medium tracking-[0.02em] text-deep-black/85">Open to Internships</span>
               </div>
               <span className="h-1 w-3 shrink-0 rounded-full bg-champagne-gold/80" />
             </div>

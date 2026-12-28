@@ -400,7 +400,7 @@ export function CinematicStage({
     };
 
     clips.forEach((clip) => clip.addEventListener("loadeddata", syncProject));
-    const sections = ["about", "skills", "contact"].map(id => document.getElementById(id)!);
+    const sections = ["about", "skills", "journey", "contact"].map(id => document.getElementById(id)!);
     const visibleSection = (): SectionId => {
       const center = (window.innerHeight + (window.innerWidth < 768 ? 64 : 72)) / 2;
       for (const section of sections) {

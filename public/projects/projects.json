@@ -2,22 +2,22 @@
   {
     "id": "intel-x",
     "title": "INTEL-X",
-    "category": "Event landing page",
+    "category": "Interactive event website · Frontend development",
     "repositoryUrl": "https://github.com/sristisingh67-dev/INTEL-X-PROJECT.git",
     "liveUrl": "https://intel-x-project-7uvrj5d5b-sristisingh67.vercel.app",
     "stack": [
       "React",
-      "Vite",
+      "JavaScript",
       "Tailwind CSS",
-      "Lucide"
+      "Vite"
     ],
     "video": "intel-x.mp4",
-    "description": "A technology event landing page with an animated world map and an intelligence-themed interface."
+    "description": "An animated world map sets the scene for INTEL-X. Moving the pointer across the page reveals a masked operative as aircraft follow plotted routes."
   },
   {
     "id": "lead-contact",
     "title": "LEAD Contact Page",
-    "category": "Contact form",
+    "category": "Frontend development · Interface design",
     "repositoryUrl": "https://github.com/sristisingh67-dev/Lead-Society-Contact-US-2-.git",
     "liveUrl": "https://lead-society-contact-us-2.vercel.app/",
     "stack": [
@@ -28,12 +28,12 @@
       "React Icons"
     ],
     "video": "lead-contact.mp4",
-    "description": "A contact page for LEAD Society with an animated background, social links and a message form."
+    "description": "A responsive contact page where students can send LEAD Society an enquiry, check that it went through or find the society on social media."
   },
   {
     "id": "obscura",
     "title": "Obscura CTF",
-    "category": "Capture the flag",
+    "category": "Cybersecurity event platform · Web development",
     "repositoryUrl": "https://github.com/LEAD-Society-Thapar/Obscura-CTF.git",
     "liveUrl": "https://obscura.leadtiet.in/",
     "stack": [
@@ -45,6 +45,6 @@
       "Express"
     ],
     "video": "obscura.mp4",
-    "description": "A student capture-the-flag event with five film-themed acts, public rules and a registered-team login."
+    "description": "A Bollywood-themed Capture the Flag competition where student teams solve challenges across five acts, track checkpoints and race a shared countdown."
   }
 ]

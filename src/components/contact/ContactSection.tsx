@@ -25,15 +25,15 @@ export function ContactSection() {
   return (
     <section id="contact" tabIndex={-1} className={styles.contact} aria-labelledby="contact-title">
       <header>
-        <span>04 — CONTACT</span>
+        <span>05 — CONTACT</span>
         <span>OPEN TO OPPORTUNITIES</span>
       </header>
       <div className={styles.main}>
         <div className={styles.copy}>
           <span>Let&apos;s complete the circuit</span>
           <h2 id="contact-title">Make the<br/> <span>connection.</span></h2>
-          <p>Where ideas meet technology.</p>
-          <p>Have a project, an opportunity, or simply an idea worth exploring? Let&apos;s talk.</p>
+          <p>Good ideas begin with a conversation.</p>
+          <p>I’m looking for internships and technical collaborations in software development, machine learning and electronics. Have a project in mind? Let’s talk.</p>
           <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className={circuit.powered ? styles.active : undefined}>Say Hello <ArrowUpRight size={18} aria-hidden/></button>
         </div>
         <Playground paused={open} key={revision} {...circuit} board={board} setBoard={update}

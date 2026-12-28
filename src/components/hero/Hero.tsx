@@ -39,7 +39,7 @@ export function Hero({ isPreloaderComplete }: HeroProps) {
 
   const requestDive = useCallback(() => diveRequestRef.current?.("forward"), []);
   const reportDiveUnavailable = useCallback(() => {
-    setActionNotice("Cinematic dive media is not available yet. Add dive.mp4 or extracted frames; add laptop-only.png for the final stage.");
+    setActionNotice("The project preview is unavailable. Please try again.");
   }, []);
 
   useLayoutEffect(() => {

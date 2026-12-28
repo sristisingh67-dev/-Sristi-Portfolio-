@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from "react";
 
 const ROLES = [
-  "Creative Developer",
-  "Frontend Developer",
   "Engineering Student",
+  "Frontend Developer",
+  "Creative Technologist",
   "AI & ML Enthusiast",
 ];
 

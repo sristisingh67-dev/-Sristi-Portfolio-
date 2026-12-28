@@ -1,3 +1,4 @@
+import { profile } from "@/data/profile";
 import type { Metadata } from "next";
 import { Caveat, IBM_Plex_Mono } from "next/font/google";
 import localFont from "next/font/local";
@@ -32,9 +33,9 @@ const caveat = Caveat({
 });
 
 export const metadata: Metadata = {
-  title: "Sristi Singh — Creative Developer & Engineer",
+  title: `${profile.name} | Electrical & Computer Engineering Student`,
   description:
-    "Cinematic personal portfolio of Sristi Singh — building experiences at the intersection of technology and creativity.",
+    `Explore ${profile.name}’s React projects, engineering coursework at Thapar, machine learning studies and enterprise networking internship at NHPC.`,
 };
 
 export default function RootLayout({

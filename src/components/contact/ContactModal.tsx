@@ -4,6 +4,12 @@ import { contact } from "./contactConfig";
 import styles from "./Modal.module.css";
 
 export function ContactModal({ dismiss }: { dismiss: () => void }) {
+  const [closing, setClosing] = useState(false);
+  function close() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) dismiss();
+    else setClosing(true);
+  }
+
   const dialog = useRef<HTMLDialogElement>(null);
   const address = useRef<HTMLInputElement>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -42,17 +48,20 @@ export function ContactModal({ dismiss }: { dismiss: () => void }) {
   }
 
   return (
-    <dialog ref={dialog} className={styles.modal} aria-labelledby="conversation-title"
+    <dialog ref={dialog} data-closing={closing}
+      onAnimationEnd={event => {
+        if (closing && event.target === event.currentTarget && !event.pseudoElement) dismiss();
+      }} className={styles.modal} aria-labelledby="conversation-title"
       aria-describedby="conversation-description"
-      onCancel={event => { event.preventDefault(); dismiss(); }}
-      onClick={event => { if (event.target === event.currentTarget) dismiss(); }}>
+      onCancel={event => { event.preventDefault(); close(); }}
+      onClick={event => { if (event.target === event.currentTarget) close(); }}>
       <div className={styles.panel}>
         <div className={styles.top}>
           <span>SS. / INITIATE CONNECTION</span>
-          <button type="button" aria-label="Close contact dialog" onClick={dismiss}><X size={19}/></button>
+          <button type="button" aria-label="Close contact dialog" onClick={close}><X size={19}/></button>
         </div>
         <h3 id="conversation-title">Let&apos;s start a conversation.</h3>
-        <p id="conversation-description">Have an idea, a collaboration or an opportunity? I&apos;d love to hear from you.</p>
+        <p id="conversation-description">Have an internship opportunity, a project or an idea worth discussing? I’d love to hear from you.</p>
         <div className={styles.address}>
           <input ref={address} readOnly value={contact.email} aria-label="Email address"
             onFocus={event => event.currentTarget.select()}/>

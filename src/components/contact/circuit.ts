@@ -20,24 +20,26 @@ export function nearby(x: number, y: number) {
   return required.find(slot => Math.hypot(center(slot).x-x, center(slot).y-y) <= slots[slot].radius);
 }
 
-type Placement = { part: Part; terminals: Point[]; reversed: boolean };
+const resistance = 220;
+type Placement = { ohms?: number; part: Part; terminals: Point[]; reversed: boolean };
 export type Assembly = Partial<Record<Slot, Placement>>;
 
 export function snap(part: Part, slot: Slot, reversed: boolean): Placement | undefined {
   if (part !== slot || (slot === "LED" && reversed)) return;
   const terminals = [...slots[slot].pads];
   if (reversed) terminals.reverse();
-  return { part, terminals, reversed };
+  return { part, terminals, reversed, ohms: part === "Resistor" ? resistance : undefined };
 }
 
 export function evaluate(board: Assembly, closed: boolean) {
   const ready = required.every(slot => {
     const item = board[slot];
     if (!item || item.part !== slot || item.terminals.length !== 2) return false;
+    if (slot === "Resistor" && item.ohms !== resistance) return false;
     if (slot === "LED" && item.reversed) return false;
     return slots[slot].pads.every(([x,y],i) => {
       const pin = item.terminals[item.reversed ? 1-i : i];
-      return pin[0] === x && pin[1] === y;
+      return pin?.[0] === x && pin[1] === y;
     });
   });
   const powered = ready && closed;

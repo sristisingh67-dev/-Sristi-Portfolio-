@@ -1,7 +1,6 @@
 import projects from "../../public/projects/projects.json";
 
 type Study = {
-  category: string;
   description: string;
   features: string[];
   contribution: string;
@@ -9,24 +8,21 @@ type Study = {
 
 const stories: Record<string, Study> = {
   "intel-x": {
-    category: "Interactive Event Website — Creative Frontend Development",
-    description: "INTEL-X is an interactive event website for Taskaree — The Smuggler’s Web. It introduces the story through a cinematic scene built in React. Animated SVG flight paths cross a world map while pointer movement shifts the foreground and reveals a masked version of the operative.",
-    features: ["Aircraft animated along SVG routes", "Pointer-controlled parallax and scanning effects", "Responsive map and portrait positioning"],
-    contribution: "I built the React page and used CSS masking to align two portraits, keeping the operative’s eyes in place during the reveal.",
+    description: "INTEL-X introduces visitors to a covert operation through a single interactive scene. Aircraft cross a world map behind an operative. Moving the pointer shifts the layers at different speeds and reveals a second portrait, giving visitors a way to explore the theme without leaving the page.",
+    contribution: "I built the React scene and aligned two portraits with a CSS mask so the eyes stay fixed during the reveal.",
+    features: ["SVG flight paths with timed aircraft movement", "Pointer-controlled scan and parallax", "Responsive map and portrait positioning"],
   },
   "lead-contact": {
-    category: "Responsive Web Development — UI/UX Design",
-    description: "LEAD Society’s contact page lets visitors send an enquiry without opening an email app. The React form checks required fields and sends the message through EmailJS. It clears the fields when EmailJS confirms submission and preserves the draft if the request fails.",
-    features: ["Duplicate submissions blocked while sending", "On-page confirmation after submission", "Direct links to Instagram, LinkedIn and GitHub"],
-    contribution: "I built the responsive layout, connected the form to EmailJS and implemented the submission states and animated canvas background.",
+    description: "The LEAD Society contact page lets students send an enquiry without opening an email app. A React form checks required fields, submits the message through EmailJS and shows a confirmation. Students can also reach the society through Instagram, LinkedIn or GitHub.",
+    contribution: "I built the responsive form, connected it to EmailJS and added feedback for pending and successful submissions.",
+    features: ["Send button disabled during submission", "Draft retained if the request fails", "Fields cleared after confirmation"],
   },
   obscura: {
-    category: "Cybersecurity Event Platform — Web Development",
-    description: "Obscura CTF is a Bollywood-themed Capture the Flag competition for student teams. Its React dashboard guides teams through five acts and a final challenge. Teams can see which checkpoints they’ve solved, which act is open and how much time remains on the shared competition clock.",
-    features: ["Sign-in for registered teams", "Four checkpoints per act", "Locked, current and completed act states"],
-    contribution: "I redesigned the challenge dashboard and its progress indicators, and integrated LEAD’s branding into the landing page and navigation.",
+    description: "LEAD Society’s Obscura CTF gives student teams a shared place to follow a Bollywood-themed cybersecurity competition. Teams sign in, read the rules and work through five acts before a final challenge. The dashboard shows their progress and the time remaining in the round.",
+    contribution: "I redesigned the challenge dashboard and added LEAD’s branding to the landing page and navigation as part of the frontend team.",
+    features: ["Four checkpoints per act", "Locked, active and completed act states", "Shared 90-minute countdown"],
   },
 };
 
-export const studies = projects.map(project => ({ ...project, ...stories[project.id] }));
+export const studies = projects.map(project => ({ ...project, summary: project.description, ...stories[project.id] }));
 export const studyParams = () => studies.map(({ id }) => ({ slug: id }));

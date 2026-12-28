@@ -10,6 +10,7 @@ import { ProjectProvider } from "@/components/ProjectSelection";
 import { AboutSection } from "@/components/about/AboutSection";
 
 import { ContactSection } from "@/components/contact/ContactSection";
+import { JourneySection } from "@/components/journey/JourneySection";
 
 const IS_DEV = process.env.NODE_ENV === "development";
 const HERO_ESSENTIAL_IMAGES = [
@@ -76,6 +77,7 @@ export default function Portfolio({ initialWork }: { initialWork?: number }) {
         <AboutSection />
         <SkillsSection />
       </ProjectProvider>
+      <JourneySection />
       <ContactSection />
 
       {/* Development-only replay trigger */}

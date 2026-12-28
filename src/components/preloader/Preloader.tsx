@@ -28,43 +28,43 @@ const CATEGORIES: AccordionCategory[] = [
   {
     index: "01",
     title: "Development",
-    description: "Turning ideas into interactive digital experiences.",
-    statusTag: "SYS // FRONTEND ARCHITECTURE",
+    description: "React interfaces for student events.",
+    statusTag: "REACT // JAVASCRIPT",
     icon: Code2,
   },
   {
     index: "02",
     title: "Engineering",
-    description: "Connecting technology, logic and innovation.",
-    statusTag: "SYS // SYSTEMS & LOGIC",
+    description: "Circuit simulation and PCB design.",
+    statusTag: "KICAD // MULTISIM",
     icon: Cpu,
   },
   {
     index: "03",
     title: "AI / ML",
-    description: "Exploring intelligence through data and algorithms.",
-    statusTag: "SYS // NEURAL MODELS",
+    description: "Clustering data and classifying images.",
+    statusTag: "PYTHON // DATA ANALYSIS",
     icon: BrainCircuit,
   },
   {
     index: "04",
     title: "Design",
-    description: "Combining functionality with visual creativity.",
-    statusTag: "SYS // CREATIVE DIRECTION",
+    description: "Motion and layout for interactive pages.",
+    statusTag: "FIGMA // GSAP",
     icon: Compass,
   },
   {
     index: "05",
     title: "Leadership",
-    description: "Collaborating, creating and growing together.",
-    statusTag: "SYS // TEAM SYNERGY",
+    description: "Working with peers on events and workshops.",
+    statusTag: "LEAD // CODE METRICS",
     icon: Users,
   },
   {
     index: "06",
     title: "Experience",
-    description: "Learning beyond the classroom.",
-    statusTag: "SYS // APPLIED CRAFT",
+    description: "Enterprise networking during my NHPC internship.",
+    statusTag: "NHPC // IT & COMMUNICATION",
     icon: Sparkles,
   },
 ];
@@ -72,12 +72,9 @@ const CATEGORIES: AccordionCategory[] = [
 const SEGMENT_COUNT = 40;
 
 function getStatusMessage(percent: number): string {
-  if (percent >= 100) return "Experience ready.";
-  if (percent >= 80) return "Finalising experience...";
-  if (percent >= 60) return "Initialising motion...";
-  if (percent >= 40) return "Loading experience modules...";
-  if (percent >= 20) return "Preparing visual assets...";
-  return "Loading interface...";
+  if (percent >= 100) return "Portfolio ready.";
+  if (percent >= 80) return "Preparing the homepage…";
+  return "Loading images and fonts…";
 }
 
 export interface PreloaderProps {
@@ -265,7 +262,7 @@ export function Preloader({ onComplete, essentialImages, replay }: PreloaderProp
         <div ref={headingRef} className="intro-heading mb-5 text-center md:mb-7">
           {isComplete ? (
             <h1 className="font-display text-[clamp(20px,2.3vw,36px)] leading-tight font-medium tracking-tight text-warm-gold uppercase">
-              EXPERIENCE READY
+              PORTFOLIO READY
             </h1>
           ) : (
             <h1 className="font-display text-[clamp(20px,2.3vw,36px)] leading-tight font-medium tracking-tight text-off-white">
@@ -278,7 +275,7 @@ export function Preloader({ onComplete, essentialImages, replay }: PreloaderProp
 
           <p className="mt-1.5 font-sans text-[clamp(14px,1vw,16px)] text-metallic-grey"
           >
-            Preparing your digital experience.
+            A look at what I study and build.
           </p>
         </div>
 
@@ -332,7 +329,7 @@ export function Preloader({ onComplete, essentialImages, replay }: PreloaderProp
                   </div>
 
                   <div className="flex items-center justify-between border-t border-white/[0.06] pt-2.5 font-mono text-[clamp(11px,0.85vw,12px)] tracking-[0.035em] text-metallic-grey uppercase">
-                    <span>SECTOR // {category.index}</span>
+                    <span>AREA // {category.index}</span>
                     <span className="text-champagne-gold">ACTIVE</span>
                   </div>
                 </div>
@@ -400,7 +397,7 @@ export function Preloader({ onComplete, essentialImages, replay }: PreloaderProp
                 className="size-3.5 stroke-[1.6]"
                 aria-hidden="true"
               />
-              <span>INITIALISING EXPERIENCE</span>
+              <span>LOADING PORTFOLIO</span>
             </div>
             <p className="font-sans font-normal text-sm text-off-white/85">
               {statusMessage}
@@ -415,7 +412,7 @@ export function Preloader({ onComplete, essentialImages, replay }: PreloaderProp
 
         {/* 40-Segment Horizontal Progress Bar */}
         <div
-          aria-label="Loading experience"
+          aria-label="Loading portfolio"
           role="progressbar"
           aria-valuenow={displayProgress}
           aria-valuemin={0}
@@ -431,7 +428,7 @@ export function Preloader({ onComplete, essentialImages, replay }: PreloaderProp
         <div className="mt-2.5 flex items-center justify-between font-mono text-[clamp(11px,0.85vw,12px)] tracking-[0.035em] text-metallic-grey uppercase">
           <span>ASSETS READY: {formattedAssetsReady}</span>
           <span className={cn(isComplete && "text-warm-gold")}>
-            {isComplete ? "COMPLETE" : "PLEASE WAIT..."}
+            {isComplete ? "COMPLETE" : "LOADING…"}
           </span>
         </div>
       </footer>

@@ -1,6 +1,6 @@
 import type { MouseEvent } from "react";
 
-export const sections = ["home", "work", "about", "skills", "contact"] as const;
+export const sections = ["home", "work", "about", "skills", "journey", "contact"] as const;
 export type SectionId = typeof sections[number];
 export const sectionEvent = "portfolio:navigate";
 

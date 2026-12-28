@@ -29,6 +29,7 @@ export function Navbar({ visible = true, activeId, projectSlug, children, talkBu
     { id: "work", label: "Work", href: prefix + "#work" },
     { id: "about", label: "About Me", href: prefix + "#about" },
     { id: "skills", label: "Skills", href: prefix + "#skills" },
+    { id: "journey", label: "Journey", href: prefix + "#journey" },
   ];
   const talk = prefix + "#contact";
 

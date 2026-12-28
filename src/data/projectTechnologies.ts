@@ -2,20 +2,20 @@ import { categories, skills, type Skill } from "./skills";
 
 // Keep every alternate on a key outside its own category.
 const secondary: (Skill & { slot: string })[] = [
-  { slot: "C++", name: "TensorFlow", legend: "TF", category: "data", description: "Track how a model’s loss changes as gradients update its parameters." },
-  { slot: "Python", name: "Keras", legend: "Keras", category: "data", description: "Connect layers, choose a loss function and compare training results with validation results." },
-  { slot: "JavaScript", name: "CNN", legend: "CNN", category: "data", description: "Use convolution filters to detect local image patterns and pooling to reduce feature-map size." },
-  { slot: "HTML", name: "Arduino", legend: "Ard", category: "hardware", description: "Read an analogue input and vary the duty cycle of an output in response." },
-  { slot: "CSS", name: "Circuit Analysis", legend: "CA", category: "hardware", description: "Apply Kirchhoff’s laws to find branch currents and check the voltage drop across each resistor." },
-  { slot: "React", name: "LAN", legend: "LAN", category: "networking", description: "Trace how an Ethernet switch connects devices on the same local network." },
-  { slot: "Next.js", name: "VPN", legend: "VPN", category: "networking", description: "Follow how an authenticated tunnel carries traffic to a remote private network." },
-  { slot: "Tailwind CSS", name: "MPLS", legend: "MPLS", category: "networking", description: "Trace how routers use labels to forward traffic between sites on an enterprise network." },
-  { slot: "GSAP", name: "Lucide React", legend: "Luc", category: "frontend", description: "Use the same stroke and size settings for icons across a set of controls." },
-  { slot: "Framer Motion", name: "React Icons", legend: "RI", category: "frontend", description: "Match social links to their brand marks using icons from a shared React library." },
-  { slot: "C", name: "React Router", legend: "RR", category: "frontend", description: "Map a URL to a page and share navigation across related views." },
-  { slot: "Networking", name: "EmailJS", legend: "Mail", category: "frontend", description: "Map named form fields to an email template and handle the result of the request." },
-  { slot: "NumPy", name: "Node.js", legend: "Node", category: "frontend", description: "Run server-side JavaScript to process requests and wait for data without blocking other tasks." },
-  { slot: "Pandas", name: "Express", legend: "Exp", category: "frontend", description: "Group related endpoints and apply shared middleware before a route handles the request." },
+  { slot: "C++", name: "TensorFlow", legend: "TF", category: "data", description: "Exploring how a neural network updates its weights during training and how those changes affect the loss." },
+  { slot: "Python", name: "Keras", legend: "Keras", category: "data", description: "Learning how layers form a neural network and how training and validation results can reveal overfitting." },
+  { slot: "JavaScript", name: "CNN", legend: "CNN", category: "data", description: "Studying how convolutional neural networks detect local patterns in images and use them to distinguish classes." },
+  { slot: "HTML", name: "Arduino", legend: "Ard", category: "hardware", description: "Practising microcontroller programming by reading analogue inputs and varying an output in response to a sensor reading." },
+  { slot: "CSS", name: "Circuit Analysis", legend: "CA", category: "hardware", description: "Applying Kirchhoff’s laws to calculate branch currents and checking that voltage changes around a closed loop sum to zero." },
+  { slot: "React", name: "LAN", legend: "LAN", category: "networking", description: "Studying how Ethernet switches forward frames between devices on a local network using their hardware addresses." },
+  { slot: "Next.js", name: "VPN", legend: "VPN", category: "networking", description: "Learning how authentication and encrypted tunnels let remote users access services on a private network." },
+  { slot: "Tailwind CSS", name: "MPLS", legend: "MPLS", category: "networking", description: "Exploring how routers forward traffic using labels along a defined path between sites on an enterprise network." },
+  { slot: "GSAP", name: "Lucide React", legend: "Luc", category: "frontend", description: "Using a consistent set of icons to distinguish form actions from contact details on the LEAD page." },
+  { slot: "Framer Motion", name: "React Icons", legend: "RI", category: "frontend", description: "Pairing social links with recognisable Instagram, LinkedIn and GitHub icons beside the LEAD enquiry form." },
+  { slot: "C", name: "React Router", legend: "RR", category: "frontend", description: "Connecting the public rules, team login and challenge screens in Obscura through separate routes in React." },
+  { slot: "Networking", name: "EmailJS", legend: "Mail", category: "frontend", description: "Sending the LEAD form through an email template and clearing fields only after the request succeeds." },
+  { slot: "NumPy", name: "Node.js", legend: "Node", category: "frontend", description: "In the Obscura team project, Node.js runs the JavaScript server that handles requests from the competition interface." },
+  { slot: "Pandas", name: "Express", legend: "Exp", category: "frontend", description: "The Obscura backend uses Express to route requests from the React client to the appropriate event handlers." },
 ];
 
 // Keyed by the stable project IDs in public/projects/projects.json.
@@ -41,7 +41,7 @@ export const projectRoles: Record<string, Record<string, string>> = {
     Vercel: "Serves the contact form and its compiled browser code.",
   },
   obscura: {
-    JavaScript: "Maps the event’s act data to the titles displayed on the landing page.",
+    JavaScript: "Turns act and checkpoint data into progress indicators for each team.",
     HTML: "Provides the document shell and root element for the event interface.",
     CSS: "Defines page transitions and the stamp and projector animations.",
     React: "Renders the team access form and displays each act’s progress in the challenge dashboard.",

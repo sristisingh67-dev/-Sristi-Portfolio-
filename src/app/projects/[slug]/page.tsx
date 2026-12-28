@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const project = studies.find(item => item.id === slug);
   if (!project) notFound();
-  return { title: project.title + " — Sristi Singh", description: project.description };
+  return { title: project.title + " — Sristi Singh", description: project.summary };
 }
 
 export default async function ProjectPage({ params }: Props) {

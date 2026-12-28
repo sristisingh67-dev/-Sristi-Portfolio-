@@ -223,7 +223,7 @@ export function SkillsSection() {
       <div className="toolkit-inner">
         <p className="toolkit-label">03 — MY SKILLS &amp; TECHNOLOGIES</p>
         <h2 id="toolkit-heading">Behind the Build<span>.</span></h2>
-        <p>What I know. What I use. What I create.</p>
+        <p>The tools behind my ideas.</p>
         <div className="toolkit-controls">
           <div className="toolkit-selector" role="group" aria-label="Exploration mode">
             <button type="button" aria-pressed={allSkills} onClick={() => { setIdea(-1); showAll(); }}>My Toolkit</button>
@@ -284,7 +284,7 @@ export function SkillsSection() {
               </button>
             </div>
             <div className="toolkit-hint">
-              <span>Explore my skills, one keystroke at a time.</span>
+              <span>Select a key to see how I use it.</span>
               {allSkills && !category && <button type="button" onClick={nextCategory}>Fn · {fnLabel}</button>}
             </div>
           </div>
@@ -295,7 +295,7 @@ export function SkillsSection() {
                   {suggestion ? "Build idea" : skill.category}
                   <span>{number(suggestion ? idea + 1 : available.indexOf(skill) + 1)} / {number(suggestion ? buildIdeas.length : available.length)}</span>
                 </p>
-                <h3>{detail.name === "DSA" ? "Data Structures and Algorithms" : detail.name}</h3>
+                <h3>{detail.name === "DSA" ? "Data Structures and Algorithms" : detail.name === "Networking" ? "Network Architecture" : detail.name}</h3>
                 <p>{detail.description}</p>
                 {!suggestion && <>
                   <dl>

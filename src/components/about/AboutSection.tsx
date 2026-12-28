@@ -7,19 +7,19 @@ import "./about.css";
 const disciplines = [
   {
     title: "Engineering",
-    text: "Understanding hardware, software, circuits and real-world systems.",
+    text: "I study how circuits and processor architecture shape what software can do.",
   },
   {
     title: "Development",
-    text: "Building functional, responsive and interactive digital experiences.",
+    text: "I build responsive React interfaces, from enquiry forms to competition dashboards.",
   },
   {
     title: "Creativity",
-    text: "Exploring visual design, typography, motion and storytelling.",
+    text: "I use motion to tell a story, like the changing portrait in INTEL-X.",
   },
   {
     title: "Leadership",
-    text: "Collaborating through technical societies, event organisation and knowledge sharing.",
+    text: "I practise organising events and communicating ideas with LEAD Society and Code Metrics.",
   },
 ];
 
@@ -51,20 +51,13 @@ function AboutIntroduction() {
       <h3>More than just code.</h3>
       <div>
         <p>
-          I&apos;m Sristi Singh, an Electrical and Computer Engineering student at
-          Thapar Institute of Engineering &amp; Technology, with a growing interest
-          in software development, artificial intelligence and digital design.
+          I like tracing what happens after someone flips a switch. In a circuit, I can follow the current. In software, I can follow the change in state. Studying Electrical and Computer Engineering lets me ask both kinds of questions.
         </p>
         <p>
-          My internship at NHPC introduced me to enterprise networking and
-          real-world IT infrastructure, while my involvement in technical societies
-          has allowed me to explore web development, event organisation, design
-          and collaborative problem-solving.
+          At NHPC, I explored how enterprise networks connect offices and data centres. With LEAD Society and Code Metrics, I’ve worked with other students on technical events and web projects.
         </p>
         <p>
-          I enjoy understanding how things work, experimenting with new
-          technologies and transforming ideas into functional, thoughtfully
-          designed experiences.
+          My favourite part of frontend development is making those hidden changes visible, whether a team unlocks a challenge or a visitor lights the LED on this page.
         </p>
       </div>
     </div>
@@ -167,7 +160,7 @@ export function AboutSection() {
               <span>I DESIGN.</span>{" "}
               <span>I BUILD.</span>
             </p>
-            <p className="about-tagline">CURIOUS BY NATURE. CREATIVE BY CHOICE.</p>
+            <p className="about-tagline">FROM CIRCUITS TO INTERFACES.</p>
           </div>
           <AboutPortrait />
           <AboutIntroduction />
