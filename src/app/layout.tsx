@@ -35,7 +35,7 @@ const caveat = Caveat({
 export const metadata: Metadata = {
   title: `${profile.name} | Electrical & Computer Engineering Student`,
   description:
-    `Explore ${profile.name}’s React projects, engineering coursework at Thapar, machine learning studies and enterprise networking internship at NHPC.`,
+    `${profile.name} studies ${profile.degree} at Thapar. Explore her React projects, machine learning studies and networking internship at NHPC.`,
 };
 
 export default function RootLayout({

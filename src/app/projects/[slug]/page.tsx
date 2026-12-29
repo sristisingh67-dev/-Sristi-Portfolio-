@@ -2,7 +2,7 @@ import { Navbar } from "@/components/navigation/Navbar";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ArrowRight } from "lucide-react";
-import { studies, studyParams } from "@/data/caseStudies";
+import { projectMetadata, studies, studyParams } from "@/data/caseStudies";
 import { ProjectRecording } from "./ProjectRecording";
 import styles from "./study.module.css";
 
@@ -13,10 +13,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props) {
-  const { slug } = await params;
-  const project = studies.find(item => item.id === slug);
-  if (!project) notFound();
-  return { title: project.title + " — Sristi Singh", description: project.summary };
+  return projectMetadata((await params).slug);
 }
 
 export default async function ProjectPage({ params }: Props) {

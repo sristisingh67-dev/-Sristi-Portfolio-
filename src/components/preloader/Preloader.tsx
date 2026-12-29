@@ -42,21 +42,21 @@ const CATEGORIES: AccordionCategory[] = [
   {
     index: "03",
     title: "AI / ML",
-    description: "Clustering data and classifying images.",
+    description: "Studying clustering and image classification.",
     statusTag: "PYTHON // DATA ANALYSIS",
     icon: BrainCircuit,
   },
   {
     index: "04",
     title: "Design",
-    description: "Motion and layout for interactive pages.",
+    description: "Prototyping layouts and animating interfaces.",
     statusTag: "FIGMA // GSAP",
     icon: Compass,
   },
   {
     index: "05",
     title: "Leadership",
-    description: "Working with peers on events and workshops.",
+    description: "Organising student events with my peers.",
     statusTag: "LEAD // CODE METRICS",
     icon: Users,
   },
@@ -222,7 +222,7 @@ export function Preloader({ onComplete, essentialImages, replay }: PreloaderProp
 
   const formattedPercent = String(displayProgress).padStart(2, "0");
   const formattedAssetsReady = `${String(loadedCount).padStart(2, "0")} / ${String(totalCount).padStart(2, "0")}`;
-  const statusMessage = getStatusMessage(displayProgress);
+  const statusMessage = usedFallback ? "Continuing with available assets…" : getStatusMessage(displayProgress);
   return (
     <div
       ref={rootRef}
@@ -397,7 +397,7 @@ export function Preloader({ onComplete, essentialImages, replay }: PreloaderProp
                 className="size-3.5 stroke-[1.6]"
                 aria-hidden="true"
               />
-              <span>LOADING PORTFOLIO</span>
+              <span>PORTFOLIO ASSETS</span>
             </div>
             <p className="font-sans font-normal text-sm text-off-white/85">
               {statusMessage}
@@ -426,9 +426,9 @@ export function Preloader({ onComplete, essentialImages, replay }: PreloaderProp
 
         {/* Technical Loading Metadata */}
         <div className="mt-2.5 flex items-center justify-between font-mono text-[clamp(11px,0.85vw,12px)] tracking-[0.035em] text-metallic-grey uppercase">
-          <span>ASSETS READY: {formattedAssetsReady}</span>
+          <span>LOADED: {formattedAssetsReady}</span>
           <span className={cn(isComplete && "text-warm-gold")}>
-            {isComplete ? "COMPLETE" : "LOADING…"}
+            {isComplete ? "READY" : usedFallback ? "CONTINUING" : "LOADING…"}
           </span>
         </div>
       </footer>

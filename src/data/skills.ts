@@ -21,13 +21,13 @@ function key(name: string, legend: string, category: Skill["category"], descript
 
 // Physical key order, read left to right.
 export const skills = [
-  key("C", "C", "languages", "Practising pointers and memory allocation by implementing linked lists and tracing how each node connects to the next."),
-  key("C++", "C++", "languages", "Using classes and standard containers to solve problems, such as processing requests in order with a queue."),
+  key("C", "C", "languages", "In a linked list, I use pointers to connect nodes and trace what changes when I remove one."),
+  key("C++", "C++", "languages", "I use classes to organise data and functions, and queues to process items in the order they arrive."),
   key("Python", "Py", "languages", "Preparing datasets for machine learning by checking missing values, selecting features and comparing distributions before modelling."),
-  key("JavaScript", "JS", "languages", "Handling pointer movement in INTEL-X and updating the LEAD form while it waits for a response."),
+  key("JavaScript", "JS", "languages", "In INTEL-X, JavaScript tracks the pointer. On the LEAD page, it prevents repeat submissions while a request is pending."),
   key("HTML", "HTML", "frontend", "Structuring pages with semantic headings and linking form labels to inputs so visitors can identify each field."),
   key("CSS", "CSS", "frontend", "Using grids, media queries and transitions to adapt layouts and keep controls accessible on smaller screens."),
-  key("React", "React", "frontend", "Sharing the selected project between the laptop and keyboard so both show the same project’s tools."),
+  key("React", "React", "frontend", "React keeps the laptop and keyboard in sync. Choosing a project changes which technology keys light up."),
 
   key("Next.js", "Next", "frontend", "Generating a page for each project from shared data and setting a distinct title and description for each route."),
   key("Tailwind CSS", "TW", "frontend", "Using utility classes to adjust spacing, alignment and grid columns across screen sizes in event interfaces."),
@@ -41,23 +41,23 @@ export const skills = [
   key("Vercel", "VCL", "tools", "Checking preview builds and deployment logs for frontend projects such as INTEL-X and the LEAD contact page."),
   key("Figma", "Fig", "design", "Prototyping screen layouts and testing how spacing and visual hierarchy guide attention towards the main action."),
   key("Canva", "Canva", "design", "Adapting event graphics for presentations and social posts while keeping dates, titles and registration details legible."),
-  key("KiCad", "KiCad", "hardware", "Practising PCB design by drawing schematics, assigning component footprints and checking track clearances after routing."),
-  key("Multisim", "MS", "hardware", "Using circuit simulation to compare calculated voltages with virtual meter readings as resistor values change."),
+  key("KiCad", "KiCad", "hardware", "I practise PCB design by drawing a schematic, choosing footprints and checking the spacing between tracks."),
+  key("Multisim", "MS", "hardware", "In circuit simulation, I compare calculated voltages with virtual meter readings as I change resistor values."),
   key("Networking", "Net", "networking", "At NHPC, I studied how switches, routers and links between sites connect users to data centre services."),
 
   key("NumPy", "NP", "data", "Applying numerical operations to arrays, such as scaling measurements before comparing observations with different units."),
-  key("Pandas", "PD", "data", "Inspecting missing values and grouping records to compare patterns in energy use or customer behaviour."),
+  key("Pandas", "PD", "data", "I’m learning to check for missing values and group records to compare averages across a dataset."),
   key("Scikit-learn", "SKL", "data", "Exploring how to fit preprocessing steps on training data and evaluate a model on separate examples."),
-  key("PCA", "PCA", "data", "Studying how principal component analysis reduces many correlated measurements to fewer dimensions while retaining variation."),
-  key("K-Means", "K-M", "data", "Exploring customer segmentation by grouping similar records and comparing how the groups change with the number of clusters."),
+  key("PCA", "PCA", "data", "I’m learning how principal component analysis summarises a dataset in fewer dimensions while preserving as much variance as possible."),
+  key("K-Means", "K-M", "data", "I’m studying how the choice of cluster count affects which observations K-Means groups together in a dataset."),
   key("DSA", "DSA", "languages", "Implementing stacks, queues and linked lists, then comparing search and sorting algorithms as the input grows."),
 ];
 
 // Examples describe uses of the technology, not proficiency levels.
-export const skillDetails: Record<string, { context?: "Coursework & labs" | "NHPC internship"; application: string; concepts: string }> = {
+export const skillDetails: Record<string, { context?: "Coursework & labs" | "NHPC internship" | "Study focus" | "Team stack"; application: string; concepts: string }> = {
   "C": { application: "Linked lists and memory management", concepts: "Pointers, arrays, allocation" },
   "C++": { application: "Algorithm implementation", concepts: "Classes, templates, STL containers" },
-  "Python": { application: "Data preparation and automation", concepts: "Functions, iterators, scripting" },
+  "Python": { context: "Study focus", application: "Data preparation and automation", concepts: "Functions, iterators, scripting" },
   "JavaScript": { application: "Interactive forms and pointer effects", concepts: "Events, promises, DOM updates" },
   "HTML": { application: "Page landmarks and form structure", concepts: "Semantics, labels, document hierarchy" },
   "CSS": { application: "Responsive layouts and keycap depth", concepts: "Grid, media queries, transforms" },
@@ -73,9 +73,9 @@ export const skillDetails: Record<string, { context?: "Coursework & labs" | "NHP
   "Vercel": { application: "Web deployments and preview builds", concepts: "Build settings, environments, hosting" },
   "Figma": { application: "Interface layouts and prototypes", concepts: "Auto layout, components, variants" },
   "Canva": { application: "Presentation and social graphics", concepts: "Composition, type hierarchy, contrast" },
-  "TensorFlow": { context: "Coursework & labs", application: "Model training and evaluation", concepts: "Tensors, gradients, optimisers" },
-  "Keras": { context: "Coursework & labs", application: "Neural network prototyping", concepts: "Layers, loss functions, training loops" },
-  "CNN": { context: "Coursework & labs", application: "Image classification", concepts: "Filters, feature maps, pooling" },
+  "TensorFlow": { context: "Study focus", application: "Model training and evaluation", concepts: "Tensors, gradients, optimisers" },
+  "Keras": { context: "Study focus", application: "Neural network prototyping", concepts: "Layers, loss functions, training loops" },
+  "CNN": { context: "Study focus", application: "Image classification", concepts: "Filters, feature maps, pooling" },
   "Arduino": { context: "Coursework & labs", application: "Sensor inputs and output control", concepts: "Digital I/O, analogue sampling, PWM" },
   "Circuit Analysis": { context: "Coursework & labs", application: "Solving resistor networks", concepts: "Ohm’s law, Kirchhoff’s laws, nodal analysis" },
   "LAN": { context: "NHPC internship", application: "Local device connectivity", concepts: "Ethernet, switching, addressing" },
@@ -84,18 +84,18 @@ export const skillDetails: Record<string, { context?: "Coursework & labs" | "NHP
   "KiCad": { context: "Coursework & labs", application: "Schematic capture and PCB routing", concepts: "Symbols, footprints, design rules" },
   "Multisim": { context: "Coursework & labs", application: "Testing circuit behaviour in simulation", concepts: "Virtual instruments, voltage, current" },
   "Networking": { context: "NHPC internship", application: "Introduction to enterprise networks", concepts: "Addressing, routing, protocols" },
-  "NumPy": { application: "Numerical preprocessing", concepts: "Arrays, broadcasting, vectorisation" },
-  "Pandas": { application: "Cleaning and summarising datasets", concepts: "DataFrames, joins, grouping" },
-  "Scikit-learn": { application: "Model training and evaluation", concepts: "Pipelines, train/test splits, metrics" },
-  "PCA": { application: "Visualising high-dimensional datasets", concepts: "Projection, variance, principal axes" },
-  "K-Means": { application: "Grouping similar observations", concepts: "Centroids, distance, convergence" },
+  "NumPy": { context: "Study focus", application: "Numerical preprocessing", concepts: "Arrays, broadcasting, vectorisation" },
+  "Pandas": { context: "Study focus", application: "Cleaning and summarising datasets", concepts: "DataFrames, joins, grouping" },
+  "Scikit-learn": { context: "Study focus", application: "Model training and evaluation", concepts: "Pipelines, train/test splits, metrics" },
+  "PCA": { context: "Study focus", application: "Visualising high-dimensional datasets", concepts: "Projection, variance, principal axes" },
+  "K-Means": { context: "Study focus", application: "Grouping similar observations", concepts: "Centroids, distance, convergence" },
   "DSA": { application: "Searching, sorting and traversal", concepts: "Complexity, recursion, data structures" },
-  "React Router": { application: "Navigation between application views", concepts: "Routes, parameters, nested layouts" },
+  "React Router": { context: "Team stack", application: "Navigation between application views", concepts: "Routes, parameters, nested layouts" },
   "EmailJS": { application: "Submitting enquiries from a form", concepts: "Templates, form fields, promises" },
   "Lucide React": { application: "Scalable interface icons", concepts: "SVG, stroke width, component props" },
   "React Icons": { application: "Social profile links", concepts: "Icon libraries, SVG, sizing" },
-  "Node.js": { application: "Running a JavaScript web server", concepts: "Event loop, modules, asynchronous I/O" },
-  "Express": { application: "Handling API requests", concepts: "Routes, middleware, HTTP responses" },
+  "Node.js": { context: "Team stack", application: "Running a JavaScript web server", concepts: "Event loop, modules, asynchronous I/O" },
+  "Express": { context: "Team stack", application: "Handling API requests", concepts: "Routes, middleware, HTTP responses" },
 };
 
 export const buildIdeas = [

@@ -8,6 +8,7 @@ import "./showcase.css";
 import projects from "../../../public/projects/projects.json";
 import { useProjectSelection } from "@/components/ProjectSelection";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { ImagePoint } from "@/lib/image-geometry";
 
 export type CinematicPhase =
@@ -34,13 +35,16 @@ const LAPTOP_SRC = "/assets/laptop/laptop-only.png";
 
 // Inner display, excluding the webcam and hinge, in laptop-only.png pixels.
 const screen = { x: 392 / 1671, y: 143 / 941, width: 890 / 1671, height: 511 / 941 };
-const baseY = 0.853;
+// Outer bezel and base in the 1671 × 941 still, excluding the studio backdrop.
+const chassis = { x: 280, y: 112, width: 1111, height: 692 };
+const topY = chassis.y / 941;
+const baseY = (chassis.y + chassis.height) / 941;
 
 // Paint in the still's coordinate system, leaving the display and silver body clear.
 function lightBackdrop(ctx: CanvasRenderingContext2D, background: string) {
   const vertical = ctx.createLinearGradient(0, 0, 0, 1);
   vertical.addColorStop(0, background);
-  vertical.addColorStop(0.115, "transparent");
+  vertical.addColorStop(topY, "transparent");
   vertical.addColorStop(baseY, "transparent");
   vertical.addColorStop(0.925, "#19191bdc");
   vertical.addColorStop(1, background);
@@ -81,10 +85,17 @@ function ProjectVideo({ src }: { src: string }) {
 
 const numberLabel = (n: number) => String(n).padStart(2, "0");
 
-function ProjectDetails({ active, select }: { active: number; select: (index: number) => void }) {
+function ProjectDetails({ active, visible, select }: { active: number; visible: boolean; select: (index: number) => void }) {
   const item = projects[active];
   return (
-    <section className="project-showcase" aria-label="Selected work">
+    <section className="project-showcase" aria-label="Selected work" inert={!visible}>
+      <div className="work-safe" aria-hidden="true" />
+      <div className="work-bay" aria-hidden="true">
+        <div className="work-chassis" style={{
+          aspectRatio: `${chassis.width} / ${chassis.height}`,
+          width: `min(100cqw, ${100 * chassis.width / chassis.height}cqh)`,
+        }} />
+      </div>
       <h2>01 — SELECTED WORK</h2>
       <div className="work-explore" aria-hidden="true">
         Explore projects <ChevronDown size={15} />
@@ -110,12 +121,17 @@ function ProjectDetails({ active, select }: { active: number; select: (index: nu
         <div className="work-count" key={item.id}>
           <strong>{numberLabel(active + 1)}</strong> / {numberLabel(projects.length)}
         </div>
-        <div className="work-identity" key={item.video}>
-          <h3>{item.title}</h3>
-          <span>{item.category}</span>
-        </div>
-        <p className="work-summary" key={item.description}>{item.description}</p>
-        <p className="work-stack" key={item.title}>{item.stack.join(" · ")}</p>
+        {/* Stack all text in the same grid cells so even the longest project reserves its space. */}
+        {projects.map((entry, i) => (
+          <div className="work-copy" key={entry.id} aria-hidden={i !== active}>
+            <div className="work-identity">
+              <h3>{entry.title}</h3>
+              <span>{entry.category}</span>
+            </div>
+            <p className="work-summary">{entry.description}</p>
+            <p className="work-stack">{entry.stack.join(" · ")}</p>
+          </div>
+        ))}
         <div className="work-links">
           <Link
             className="work-case"
@@ -228,6 +244,9 @@ export function CinematicStage({
     const ctx = canvas?.getContext("2d", { alpha: false });
     if (!stage || !hero || !canvas || !ctx || !project) return;
 
+    const workLayer = canvas.parentElement!;
+    const box = workLayer.querySelector<HTMLElement>(".work-chassis")!;
+    const navbar = document.querySelector<HTMLElement>('header[aria-label="Primary navigation"]');
     const clips = Array.from(project.querySelectorAll("video"));
     let index = initialWork ?? 0;
     let fade: gsap.core.Tween | undefined;
@@ -291,6 +310,7 @@ export function CinematicStage({
 
     selectRef.current = (next) => {
       if (canvas.dataset.transitionPhase === "LAPTOP" && !pending && !fade && next !== index) {
+        if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
         switchTo(next);
       }
     };
@@ -326,7 +346,7 @@ export function CinematicStage({
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let hasProjectFrame = false;
     const syncProject = () => {
-      if (laptop && !video?.seeking && canvas.dataset.transitionPhase === "LAPTOP" && clips[index].readyState >= 2) {
+      if (laptop && canvas.dataset.transitionPhase === "LAPTOP" && clips[index].readyState >= 2) {
         hasProjectFrame = true;
       }
       // Fade the paused frame with the laptop on reverse, including direction changes.
@@ -334,13 +354,14 @@ export function CinematicStage({
       if (motion.blend === 0) hasProjectFrame = false;
     };
 
-    // Keep the last decoded pixels on screen throughout asynchronous MP4 seeks.
+    // All coordinates are local to #work. Scrolling moves the artwork, video
+    // and copy together, even between animation frames.
     const paint = () => {
-      const frame = frames?.[Math.round(motion.progress * (FRAME_COUNT - 1))];
-      const source = frame ?? video;
-      if (!source || (video && (video.seeking || video.readyState < 2))) return;
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
+      const source = frames?.[Math.round(motion.progress * (FRAME_COUNT - 1))] ?? video;
+      const settled = laptop && motion.blend === 1;
+      if (!source || (!settled && video && (video.seeking || video.readyState < 2))) return;
+      const bounds = canvas.getBoundingClientRect();
+      const { width, height } = bounds;
       if (!width || !height) return;
       const ratio = Math.min(window.devicePixelRatio, 2);
       const w = Math.round(width * ratio);
@@ -349,25 +370,31 @@ export function CinematicStage({
         canvas.width = w;
         canvas.height = h;
       }
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.setTransform(w / width, 0, 0, h / height, 0, 0);
       ctx.fillStyle = background;
       ctx.fillRect(0, 0, width, height);
 
-      const sw = source instanceof HTMLVideoElement ? source.videoWidth : source.naturalWidth;
-      const sh = source instanceof HTMLVideoElement ? source.videoHeight : source.naturalHeight;
-      const p = video ? video.currentTime / video.duration : motion.progress;
-      const t = Math.min(1, p / 0.85);
-      const ease = t * t * (3 - 2 * t);
-      const start = parseObjectPosition(getComputedStyle(hero).objectPosition);
-      const cover = Math.max(width / sw, height / sh);
-      // The floating laptop spans 66% of the original width and 74% of its height.
-      const end = Math.min(cover, width / (sw * 0.74), height / (sh * 0.84));
-      const scale = cover + (end - cover) * ease;
-      const dw = sw * scale;
-      const dh = sh * scale;
-      const x = (width - dw) * (start.x + (0.5 - start.x) * ease);
-      const y = (height - dh) * (start.y + (0.5 - start.y) * ease);
-      ctx.drawImage(source, x, y, dw, dh);
+      const rect = box.getBoundingClientRect();
+      const scale = rect.width / chassis.width;
+      const x = rect.left - bounds.left - chassis.x * scale;
+      const y = rect.top - bounds.top - chassis.y * scale;
+      const dw = 1671 * scale;
+      const dh = 941 * scale;
+
+      if (!settled) {
+        const sw = source instanceof HTMLVideoElement ? source.videoWidth : source.naturalWidth;
+        const sh = source instanceof HTMLVideoElement ? source.videoHeight : source.naturalHeight;
+        const start = parseObjectPosition(getComputedStyle(hero).objectPosition);
+        const cover = Math.max(width / sw, height / sh);
+        // Keep the dive full-bleed until its final approach. Reverse uses the same path.
+        const t = gsap.utils.clamp(0, 1, (motion.progress - .68) / .32);
+        const ease = t * t * (3 - 2 * t);
+        const movieWidth = sw * cover * (1 - ease) + dw * ease;
+        const movieHeight = movieWidth * sh / sw;
+        const left = (width - sw * cover) * start.x * (1 - ease) + x * ease;
+        const top = (height - sh * cover) * start.y * (1 - ease) + y * ease;
+        ctx.drawImage(source, left, top, movieWidth, movieHeight);
+      }
       if (laptop && motion.blend > 0) {
         ctx.save();
         ctx.globalAlpha = motion.blend;
@@ -376,7 +403,6 @@ export function CinematicStage({
         ctx.scale(dw, dh);
         lightBackdrop(ctx, background);
         ctx.restore();
-        canvas.parentElement?.style.setProperty("--work-room", `${height - y - dh * baseY}px`);
         Object.assign(project.style, {
           left: `${x + dw * screen.x}px`,
           top: `${y + dh * screen.y}px`,
@@ -410,6 +436,12 @@ export function CinematicStage({
       return canvas.dataset.transitionPhase === "LAPTOP" || forward ? "work" : "home";
     };
     const updateSection = () => onSection(visibleSection());
+    const syncLocation = (id: SectionId) => {
+      if (sectionFromHash() !== id && (location.hash || id !== "home")) {
+        history.replaceState(null, "", "#" + id);
+      }
+      onSection(id);
+    };
     const phase = (value: CinematicPhase) => {
       stage.dataset.cinematicPhase = canvas.dataset.transitionPhase = value;
       stage.inert = value !== "HERO";
@@ -417,7 +449,7 @@ export function CinematicStage({
       setShowDetails(value === "LAPTOP" && !!laptop);
       if (value === "LAPTOP" && laptop) {
         selectProject(index);
-        syncProject();
+        paint();
         playClip(clips[index]);
       } else {
         clips[index].pause();
@@ -432,8 +464,8 @@ export function CinematicStage({
     const context = gsap.context(() => {
       timeline = gsap.timeline({
         paused: true,
-        onComplete: () => phase("LAPTOP"),
-        onReverseComplete: () => phase("HERO"),
+        onComplete: () => { phase("LAPTOP"); syncLocation(visibleSection()); },
+        onReverseComplete: () => { phase("HERO"); syncLocation(visibleSection()); },
       });
       timeline
         .to(canvas, { autoAlpha: 1, duration: 0.24, ease: "none" })
@@ -446,6 +478,7 @@ export function CinematicStage({
       if (reduced.matches || timeline.progress() === Number(forward)) {
         timeline.pause().progress(Number(forward));
         phase(forward ? "LAPTOP" : "HERO");
+        syncLocation(visibleSection());
       } else if (forward) {
         timeline.play();
       } else {
@@ -509,6 +542,7 @@ export function CinematicStage({
       if (skippingWork || failed || window.scrollY > 0 || document.querySelector('[role="dialog"], dialog[open]')) return false;
       if (fade || pending || timeline.isActive()) return true;
       if (canvas.dataset.transitionPhase === "LAPTOP") {
+        if (delta > 0 && workLayer.offsetHeight > canvas.clientHeight + 1) return false;
         return delta < 0 || index < clips.length - 1;
       }
       return delta > 0 || forward;
@@ -575,7 +609,8 @@ export function CinematicStage({
     };
     // Direct anchor navigation can leave home without running the dive.
     const syncHomePosition = () => stage.toggleAttribute("data-away-from-home", window.scrollY > 0);
-    // Let both fixed layers travel with the page beyond the final project.
+    let lastY = window.scrollY;
+    let movingDown = false;
     let atTop = window.scrollY <= 0;
     let skippingWork = false;
     const onScroll = () => {
@@ -583,12 +618,12 @@ export function CinematicStage({
       if (!skippingWork && atTop && window.scrollY > 0 && canvas.dataset.transitionPhase === "LAPTOP") {
         selectProject(index);
       }
+      if (window.scrollY !== lastY) movingDown = window.scrollY > lastY;
+      lastY = window.scrollY;
       atTop = window.scrollY <= 0;
       if (!atTop) skippingWork = false;
       syncHomePosition();
       updateSection();
-      const offset = window.scrollY > 0 ? `0 -${window.scrollY}px` : "";
-      canvas.style.translate = project.style.translate = offset;
       if (canvas.dataset.transitionPhase !== "LAPTOP") return;
       syncPlayback();
     };
@@ -616,24 +651,91 @@ export function CinematicStage({
       onSection(id);
     };
 
+    // Initial fragment scrolling, restoration and ScrollTrigger's initial refresh
+    // can all occur during hydration. Resolve the requested section after layout.
+    const destination = sectionFromHash() ?? (initialWork !== undefined ? "work" : undefined);
+    let restoring = !!destination;
+    let restoreFrame = 0;
+    const finishRestore = () => {
+      restoreFrame = requestAnimationFrame(() => {
+        if (!restoring || !destination) return;
+        restoring = false;
+        navigate(destination, false);
+      });
+    };
+    const cancelRestore = () => { restoring = false; };
+    const onScrollEnd = () => {
+      if (restoring || timeline.isActive() || (directWork && !ready)) return;
+      // A short wheel stroke can leave the fixed navbar across the bezel.
+      // Resolve only the desktop Work/About boundary, never a tall mobile panel.
+      if (canvas.dataset.transitionPhase === "LAPTOP" &&
+          workLayer.offsetHeight <= canvas.clientHeight + 1 &&
+          window.scrollY > 0 && window.scrollY < stage.offsetHeight - 1) {
+        const id = movingDown ? "about" : "work";
+        syncLocation(id);
+        navigate(id, true);
+        return;
+      }
+      syncLocation(visibleSection());
+    };
     const followLink = (event: Event) => {
+      cancelRestore();
       const id = (event as CustomEvent<SectionId>).detail;
       const previous = visibleSection();
       if (previous !== id && sectionFromHash() !== previous) history.replaceState(null, "", "#" + previous);
       if (sectionFromHash() !== id) history.pushState(null, "", "#" + id);
       navigate(id, true);
     };
-    const followHistory = () => navigate(sectionFromHash() ?? "home", false);
+    const followHistory = () => {
+      cancelRestore();
+      navigate(sectionFromHash() ?? (initialWork !== undefined ? "work" : "home"), false);
+    };
     window.addEventListener(sectionEvent, followLink);
     window.addEventListener("hashchange", followHistory);
     window.addEventListener("resize", updateSection);
     window.addEventListener("scroll", onScroll, { passive: true });
-    const destination = sectionFromHash() ?? (initialWork !== undefined ? "work" : undefined);
-    if (destination) navigate(destination, false);
-    else onScroll();
+    window.addEventListener("scrollend", onScrollEnd);
+    if (destination) {
+      if (document.readyState === "complete") finishRestore();
+      else window.addEventListener("pageshow", finishRestore, { once: true });
+      window.addEventListener("pointerdown", cancelRestore, { once: true });
+      window.addEventListener("wheel", cancelRestore, { once: true, passive: true });
+      window.addEventListener("keydown", cancelRestore, { once: true });
+      navigate(destination, false);
+    } else onScroll();
     requestRef.current = request;
-    const observer = new ResizeObserver(paint);
+    let stageHeight = stage.offsetHeight;
+    let refreshFrame = 0;
+    const measure = () => {
+      // Home supplies the document space behind the cinematic layers.
+      // A short mobile viewport may need more than one screen for the controls.
+      const navHeight = `${navbar?.offsetHeight ?? 0}px`;
+      if (workLayer.style.getPropertyValue("--work-nav") !== navHeight) {
+        workLayer.style.setProperty("--work-nav", navHeight);
+      }
+      const workHeight = `${workLayer.offsetHeight}px`;
+      if (stage.style.getPropertyValue("--work-height") !== workHeight) {
+        stage.style.setProperty("--work-height", workHeight);
+      }
+      // Short screens can change the offset of downstream triggers without a window resize.
+      const height = stage.offsetHeight;
+      if (height !== stageHeight) {
+        stageHeight = height;
+        cancelAnimationFrame(refreshFrame);
+        refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
+      }
+      paint();
+    };
+    const observer = new ResizeObserver(measure);
     observer.observe(canvas);
+    observer.observe(workLayer);
+    observer.observe(box);
+    // Row heights can move the chassis without changing its own dimensions.
+    workLayer.querySelectorAll(".work-safe, .project-showcase h2, .work-bay, .work-footer")
+      .forEach(row => observer.observe(row));
+    observer.observe(stage);
+    if (navbar) observer.observe(navbar);
+    measure();
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("touchstart", onStart, { passive: true });
     window.addEventListener("touchmove", onMove, { passive: false });
@@ -645,12 +747,19 @@ export function CinematicStage({
       if (pending) pending.onloadeddata = pending.onerror = null;
       clips.forEach((clip) => clip.removeEventListener("loadeddata", syncProject));
       observer.disconnect();
+      cancelAnimationFrame(refreshFrame);
+      stage.style.removeProperty("--work-height");
       window.removeEventListener(sectionEvent, followLink);
       window.removeEventListener("hashchange", followHistory);
       window.removeEventListener("resize", updateSection);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scrollend", onScrollEnd);
+      window.removeEventListener("pageshow", finishRestore);
+      window.removeEventListener("pointerdown", cancelRestore);
+      window.removeEventListener("wheel", cancelRestore);
+      window.removeEventListener("keydown", cancelRestore);
+      cancelAnimationFrame(restoreFrame);
       stage.removeAttribute("data-away-from-home");
-      canvas.style.translate = project.style.translate = "";
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onStart);
       window.removeEventListener("touchmove", onMove);
@@ -679,23 +788,23 @@ export function CinematicStage({
   }, [active, enabled, heroImageRef, onUnavailable, requestRef, stageRef]);
 
   return (
-    <div id="work" className="pointer-events-none absolute inset-x-0 top-0 h-dvh">
+    <div id="work" className="pointer-events-none absolute inset-x-0 top-0">
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[60] h-dvh w-full"
+        className="pointer-events-none absolute inset-0 z-[60] h-dvh w-full"
         style={{ visibility: "hidden", opacity: 0 }}
       />
       <div
         ref={projectRef}
-        className="pointer-events-none fixed z-[60] overflow-hidden"
+        className="pointer-events-none absolute z-[60]"
         style={{ opacity: 0 }}
       >
         {projects.map(({ video }) => (
           <ProjectVideo key={video} src={`/projects/${video}`} />
         ))}
       </div>
-      {showDetails && <ProjectDetails active={active} select={(next) => selectRef.current?.(next)} />}
+      <ProjectDetails active={active} visible={showDetails} select={(next) => selectRef.current?.(next)} />
     </div>
   );
 }

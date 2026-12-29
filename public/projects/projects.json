@@ -12,7 +12,7 @@
       "Vite"
     ],
     "video": "intel-x.mp4",
-    "description": "An animated world map sets the scene for INTEL-X. Moving the pointer across the page reveals a masked operative as aircraft follow plotted routes."
+    "description": "A React landing page with animated flight paths and a portrait that changes as visitors move the pointer over it."
   },
   {
     "id": "lead-contact",
@@ -28,7 +28,7 @@
       "React Icons"
     ],
     "video": "lead-contact.mp4",
-    "description": "A responsive contact page where students can send LEAD Society an enquiry, check that it went through or find the society on social media."
+    "description": "Students can contact LEAD Society directly from a responsive form. It confirms successful submissions and keeps their draft if sending fails."
   },
   {
     "id": "obscura",
@@ -45,6 +45,6 @@
       "Express"
     ],
     "video": "obscura.mp4",
-    "description": "A Bollywood-themed Capture the Flag competition where student teams solve challenges across five acts, track checkpoints and race a shared countdown."
+    "description": "Student teams tackle five acts of a Bollywood-themed Capture the Flag competition. Each team’s dashboard shows solved checkpoints and the time left."
   }
 ]

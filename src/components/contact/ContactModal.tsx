@@ -61,7 +61,7 @@ export function ContactModal({ dismiss }: { dismiss: () => void }) {
           <button type="button" aria-label="Close contact dialog" onClick={close}><X size={19}/></button>
         </div>
         <h3 id="conversation-title">Let&apos;s start a conversation.</h3>
-        <p id="conversation-description">Have an internship opportunity, a project or an idea worth discussing? I’d love to hear from you.</p>
+        <p id="conversation-description">Have an internship or a project in mind? Tell me what you’re working on and where I could contribute.</p>
         <div className={styles.address}>
           <input ref={address} readOnly value={contact.email} aria-label="Email address"
             onFocus={event => event.currentTarget.select()}/>

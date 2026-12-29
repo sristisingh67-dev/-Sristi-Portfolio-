@@ -7,19 +7,19 @@ import "./about.css";
 const disciplines = [
   {
     title: "Engineering",
-    text: "I study how circuits and processor architecture shape what software can do.",
+    text: "I trace how a processor executes instructions and how circuits carry signals.",
   },
   {
     title: "Development",
-    text: "I build responsive React interfaces, from enquiry forms to competition dashboards.",
+    text: "I use React to show when a form is sending and when a submission succeeds.",
   },
   {
     title: "Creativity",
-    text: "I use motion to tell a story, like the changing portrait in INTEL-X.",
+    text: "In INTEL-X, a moving mask reveals a second portrait as the visitor explores the scene.",
   },
   {
     title: "Leadership",
-    text: "I practise organising events and communicating ideas with LEAD Society and Code Metrics.",
+    text: "I work with society members to organise workshops and explain technical ideas to peers.",
   },
 ];
 
@@ -51,13 +51,13 @@ function AboutIntroduction() {
       <h3>More than just code.</h3>
       <div>
         <p>
-          I like tracing what happens after someone flips a switch. In a circuit, I can follow the current. In software, I can follow the change in state. Studying Electrical and Computer Engineering lets me ask both kinds of questions.
+          When I flip a switch, I want to know two things. Where does the current flow? How can someone tell the circuit is working? My engineering coursework helps me answer the first question. Designing interfaces keeps me thinking about the second.
         </p>
         <p>
-          At NHPC, I explored how enterprise networks connect offices and data centres. With LEAD Society and Code Metrics, I’ve worked with other students on technical events and web projects.
+          During my internship at NHPC, I studied how offices communicate across an enterprise network. At college, I work with LEAD Society and Code Metrics on technical events.
         </p>
         <p>
-          My favourite part of frontend development is making those hidden changes visible, whether a team unlocks a challenge or a visitor lights the LED on this page.
+          I like making progress visible. In Obscura CTF, teams can see which challenges they’ve solved. In this portfolio, an LED lights up when you complete the circuit.
         </p>
       </div>
     </div>

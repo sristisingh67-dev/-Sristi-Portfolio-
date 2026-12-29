@@ -9,19 +9,19 @@ const secondary: (Skill & { slot: string })[] = [
   { slot: "CSS", name: "Circuit Analysis", legend: "CA", category: "hardware", description: "Applying Kirchhoff’s laws to calculate branch currents and checking that voltage changes around a closed loop sum to zero." },
   { slot: "React", name: "LAN", legend: "LAN", category: "networking", description: "Studying how Ethernet switches forward frames between devices on a local network using their hardware addresses." },
   { slot: "Next.js", name: "VPN", legend: "VPN", category: "networking", description: "Learning how authentication and encrypted tunnels let remote users access services on a private network." },
-  { slot: "Tailwind CSS", name: "MPLS", legend: "MPLS", category: "networking", description: "Exploring how routers forward traffic using labels along a defined path between sites on an enterprise network." },
+  { slot: "Tailwind CSS", name: "MPLS", legend: "MPLS", category: "networking", description: "At NHPC, I studied how routers use labels to forward traffic along a path between sites." },
   { slot: "GSAP", name: "Lucide React", legend: "Luc", category: "frontend", description: "Using a consistent set of icons to distinguish form actions from contact details on the LEAD page." },
   { slot: "Framer Motion", name: "React Icons", legend: "RI", category: "frontend", description: "Pairing social links with recognisable Instagram, LinkedIn and GitHub icons beside the LEAD enquiry form." },
-  { slot: "C", name: "React Router", legend: "RR", category: "frontend", description: "Connecting the public rules, team login and challenge screens in Obscura through separate routes in React." },
+  { slot: "C", name: "React Router", legend: "RR", category: "frontend", description: "The Obscura team used React Router to give the rules, team login and challenges separate URLs." },
   { slot: "Networking", name: "EmailJS", legend: "Mail", category: "frontend", description: "Sending the LEAD form through an email template and clearing fields only after the request succeeds." },
-  { slot: "NumPy", name: "Node.js", legend: "Node", category: "frontend", description: "In the Obscura team project, Node.js runs the JavaScript server that handles requests from the competition interface." },
-  { slot: "Pandas", name: "Express", legend: "Exp", category: "frontend", description: "The Obscura backend uses Express to route requests from the React client to the appropriate event handlers." },
+  { slot: "NumPy", name: "Node.js", legend: "Node", category: "frontend", description: "Obscura’s server runs on Node.js. My work focused on the React dashboard that displays team progress." },
+  { slot: "Pandas", name: "Express", legend: "Exp", category: "frontend", description: "Obscura uses Express on the server to direct requests from the competition interface to the relevant API routes." },
 ];
 
 // Keyed by the stable project IDs in public/projects/projects.json.
 export const projectRoles: Record<string, Record<string, string>> = {
   "intel-x": {
-    JavaScript: "Tracks the pointer and updates the reveal mask over the hero artwork.",
+    JavaScript: "Tracks mouse movement for parallax and activates the portrait mask on hover.",
     HTML: "Sets the browser tab title and provides the root element for the React page.",
     CSS: "Animates the map nodes, floating particles and scanning lines.",
     React: "Composes the event hero, world map, flight routes and navigation.",

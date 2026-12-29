@@ -24,10 +24,10 @@ export function HeroContent({
     <div className="max-w-[330px] sm:max-w-[400px] lg:max-w-[440px]">
       <div ref={introRef} className="opacity-0">
         <h1 className="font-sans text-[clamp(1.3rem,1.85vw,1.75rem)] leading-[1.25] font-medium tracking-[-0.025em] text-off-white">
-          I&apos;m {profile.name}, an {profile.degree} student at {profile.institution}.
+          I&apos;m an {profile.degree} student with interests in software development, artificial intelligence and digital design.
         </h1>
         <p className="mt-2.5 text-[length:var(--type-body)] leading-[1.55] text-off-white/85">
-          I build interactive event websites with React and study machine learning with Python, including clustering and image classification.
+          I enjoy applying what I learn through hands-on projects and technical exploration.
         </p>
       </div>
 

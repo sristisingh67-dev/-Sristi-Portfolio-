@@ -284,7 +284,7 @@ export function SkillsSection() {
               </button>
             </div>
             <div className="toolkit-hint">
-              <span>Select a key to see how I use it.</span>
+              <span>Select a key to see where it fits.</span>
               {allSkills && !category && <button type="button" onClick={nextCategory}>Fn · {fnLabel}</button>}
             </div>
           </div>
